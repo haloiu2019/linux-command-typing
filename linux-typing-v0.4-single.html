@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Linux 命令打字练习</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: #0b1120;
+      color: #e5e7eb;
+      font-synthesis: none;
+      --muted: #9ca3af;
+      --panel: #111a2b;
+      --border: #263247;
+      --green: #6ee7b7;
+      --blue: #93c5fd;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 12% 0%, #14233a 0, transparent 38rem),
+        #0b1120;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+
+    .shell { width: 100%; max-width: 1360px; min-height: 100vh; margin: 0 auto; padding: 24px; }
+    header { display: flex; flex: 0 0 auto; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 18px; }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-icon { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #31515a; border-radius: 13px; background: #102a2a; color: var(--green); font: 700 20px/1 monospace; }
+    h1 { margin: 0; font-size: 19px; letter-spacing: -.3px; }
+    .subtitle { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .header-note { color: var(--muted); font-size: 13px; }
+
+    .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; align-items: start; }
+    .sidebar, .card { border: 1px solid var(--border); border-radius: 16px; background: rgba(17, 26, 43, .9); }
+    .sidebar { padding: 17px 12px; }
+    .mode-toolbar { display: flex; flex: 0 0 auto; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+    .mode-select { padding: 9px 32px 9px 12px; border: 1px solid #34415a; border-radius: 9px; background: #111a2b; color: #e5e7eb; cursor: pointer; }
+    .sound-controls { display: flex; align-items: center; gap: 8px; }
+    .sound-toggle { padding: 8px 10px; border: 1px solid #35435a; border-radius: 9px; background: #172236; color: #d8e0ec; cursor: pointer; }
+    .sound-toggle[aria-pressed="true"] { border-color: #315b51; color: var(--green); }
+    .sound-volume { width: 76px; accent-color: var(--green); }
+    .sound-volume:disabled { opacity: .45; }
+    .sound-status { min-width: 42px; color: #8593a6; font-size: 11px; }
+    .side-label { margin: 2px 9px 11px; color: #76849a; font-size: 11px; font-weight: 700; letter-spacing: 1.1px; }
+    .lesson-list { display: grid; gap: 5px; }
+    .lesson-button { display: flex; width: 100%; justify-content: space-between; align-items: center; padding: 10px 10px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: #cbd5e1; text-align: left; cursor: pointer; }
+    .lesson-button:hover { background: #18243a; }
+    .lesson-button[aria-current="true"] { border-color: #254746; background: #142a2c; color: var(--green); }
+    .lesson-count { color: #718096; font-size: 11px; }
+    .side-progress { margin: 20px 9px 4px; padding-top: 15px; border-top: 1px solid var(--border); }
+    .progress-label { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+    .progress-track { height: 5px; margin-top: 10px; overflow: hidden; border-radius: 8px; background: #263247; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: var(--green); transition: width .25s ease; }
+
+    main { min-width: 0; }
+    .practice-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(270px, .85fr); gap: 15px; align-items: start; }
+    .card { padding: 24px; }
+    .analysis-card { position: sticky; top: 16px; max-height: min(660px, calc(100vh - 180px)); overflow-y: auto; padding: 21px; border: 1px solid #2d3f55; border-radius: 16px; background: rgba(15, 25, 41, .96); }
+    .analysis-heading { margin-bottom: 15px; }
+    .analysis-heading h2 { font-size: 18px; }
+    .analysis-subtitle { margin: 7px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .analysis-command { margin: 0 0 13px; padding: 11px 12px; border: 1px solid #293a50; border-radius: 9px; background: #090f1b; color: var(--green); overflow-wrap: anywhere; font: 600 13px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .analysis-parts { display: grid; gap: 8px; }
+    .analysis-part { padding: 10px 11px; border: 1px solid #263449; border-radius: 9px; background: #111b2b; }
+    .analysis-part-header { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-bottom: 5px; }
+    .analysis-token { color: #d3e7ff; font: 600 13px ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+    .analysis-kind { flex: 0 0 auto; color: #8ca2bc; font-size: 10px; }
+    .analysis-meaning { margin: 0; color: #aebaca; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+    .analysis-pagination { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 11px; }
+    .analysis-pagination[hidden] { display: none; }
+    .analysis-page-label { color: #9aa8bb; font-size: 11px; }
+    .analysis-page-button { padding: 6px 9px; font-size: 11px; }
+    .analysis-scenario { margin-top: 15px; padding: 13px; border: 1px solid #315148; border-radius: 10px; background: #10251f; }
+    .analysis-scenario h3 { margin: 0 0 6px; color: #a8e3cf; font-size: 12px; }
+    .analysis-scenario p { margin: 0; color: #b7c9c4; font-size: 12px; line-height: 1.7; }
+    .analysis-tip { margin: 13px 0 0; color: #77869b; font-size: 11px; line-height: 1.6; }
+    .lesson-heading { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+    .eyebrow { margin: 0 0 7px; color: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: .5px; }
+    h2 { margin: 0; font-size: 23px; }
+    .lesson-description { margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .level-badge { flex: 0 0 auto; padding: 6px 10px; border: 1px solid #34415a; border-radius: 20px; color: #aab8ca; font-size: 12px; }
+
+    .command-meta { display: flex; justify-content: space-between; align-items: center; margin: 25px 0 9px; color: var(--muted); font-size: 12px; }
+    .command-meta strong { color: #d1d9e6; font-weight: 600; }
+    .command-box { min-height: 82px; display: flex; align-items: center; padding: 19px 20px; border: 1px solid #2b3a51; border-radius: 12px; background: #090f1b; overflow-x: auto; }
+    .prompt { flex: 0 0 auto; padding-right: 12px; color: var(--green); font: 600 15px/1.8 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .target { white-space: pre; font: 600 17px/1.8 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .char-correct { color: var(--green); }
+    .char-wrong { color: #fca5a5; background: #572b35; border-radius: 2px; }
+    .char-pending { color: #78859a; }
+    .caret { position: relative; }
+    .caret::before { position: absolute; top: 3px; bottom: 1px; left: -1px; width: 2px; border-radius: 2px; background: #fbbf24; content: ""; }
+
+    .typing-label { display: flex; justify-content: space-between; margin: 18px 0 8px; color: var(--muted); font-size: 12px; }
+    .typing-input { width: 100%; padding: 14px 15px; border: 1px solid #34415a; border-radius: 10px; outline: none; background: #0c1422; color: #f1f5f9; font: 15px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .typing-input:focus { border-color: #42a995; box-shadow: 0 0 0 3px #1c796622; }
+    .typing-input:disabled { opacity: .7; }
+    .feedback { min-height: 23px; margin: 8px 1px 0; color: var(--muted); font-size: 13px; }
+    .feedback.success { color: var(--green); }
+    .feedback.error { color: #fca5a5; }
+
+    .explanation { margin-top: 20px; padding: 17px 18px; border: 1px solid #263c4b; border-radius: 11px; background: #101f2a; }
+    .explanation-title { margin: 0 0 7px; color: #b7d8e9; font-size: 13px; font-weight: 700; }
+    .explanation p { margin: 0; color: #b0bdca; font-size: 13px; line-height: 1.75; }
+    .explanation code { color: #c4f1de; font: 13px ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; }
+    .action-group { display: flex; gap: 9px; }
+    .action-button { padding: 9px 13px; border: 1px solid #35435a; border-radius: 9px; background: #172236; color: #d8e0ec; font-size: 13px; cursor: pointer; }
+    .action-button:hover:not(:disabled) { background: #202e45; }
+    .action-button:disabled { cursor: not-allowed; opacity: .45; }
+    .action-button.primary { border-color: #318b77; background: #146352; color: #eafff8; }
+    .action-button.primary:hover:not(:disabled) { background: #19745f; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 15px; }
+    .stat { padding: 13px 15px; border: 1px solid var(--border); border-radius: 11px; background: #101827; }
+    .stat-label { color: #8e9caf; font-size: 11px; }
+    .stat-value { margin-top: 5px; color: #e5edf7; font: 600 19px ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .safety-note { margin: 18px 0 0; color: #77869b; font-size: 12px; line-height: 1.6; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 1000px) {
+      .practice-layout { grid-template-columns: 1fr; }
+      .analysis-card { position: static; height: min(60vh, 480px); min-height: 260px; max-height: none; overflow-y: auto; }
+    }
+    @media (max-width: 700px) {
+      .shell { padding: 22px 14px 32px; }
+      .header-note { display: none; }
+      .layout { grid-template-columns: 1fr; gap: 14px; }
+      .sidebar { padding: 12px; }
+      .mode-toolbar { justify-content: space-between; margin: 0 0 12px; }
+      .lesson-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .side-progress { margin-top: 14px; }
+      .card { padding: 18px; }
+      h2 { font-size: 20px; }
+      .command-box { padding: 15px 13px; }
+      .target { font-size: 15px; }
+    }
+    @media (max-width: 420px) {
+      .lesson-list { grid-template-columns: 1fr; }
+      .stats { gap: 7px; }
+      .stat { padding: 11px 9px; }
+      .stat-value { font-size: 16px; }
+      .actions { align-items: stretch; flex-direction: column-reverse; }
+      .action-group { justify-content: space-between; }
+      .actions > .primary { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">&gt;_</div>
+        <div>
+          <h1>Linux 命令打字练习</h1>
+          <p class="subtitle">练熟常用命令，也练习盲打</p>
+        </div>
+      </div>
+      <div class="header-note">看命令 · 读注释 · 动手输入</div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" aria-label="练习课程">
+        <p class="side-label">课程目录</p>
+        <nav class="lesson-list" id="lesson-list" aria-label="选择课程"></nav>
+        <div class="side-progress">
+          <div class="progress-label"><span>课程进度</span><span id="progress-label">0 / 0</span></div>
+          <div class="progress-track" role="progressbar" aria-label="课程进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+      </aside>
+
+      <main>
+        <div class="mode-toolbar">
+          <label for="mode-select">练习模式</label>
+          <select class="mode-select" id="mode-select">
+            <option value="all">按课程顺序</option>
+            <option value="simple">简单命令</option>
+            <option value="general">一般命令</option>
+            <option value="complex">复杂命令</option>
+            <option value="random">随机命令（本课程不重复）</option>
+          </select>
+          <div class="sound-controls" aria-label="打字音效设置">
+            <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="true">音效：开</button>
+            <label for="sound-volume">音量</label>
+            <input class="sound-volume" id="sound-volume" type="range" min="0" max="0.18" step="0.01" value="0.07" aria-label="音效音量">
+            <span class="sound-status" id="sound-status" aria-live="polite">轻柔</span>
+          </div>
+        </div>
+        <div class="practice-layout">
+        <section class="card" aria-labelledby="lesson-title">
+          <div class="lesson-heading">
+            <div>
+              <p class="eyebrow" id="lesson-eyebrow"></p>
+              <h2 id="lesson-title"></h2>
+              <p class="lesson-description" id="lesson-description"></p>
+            </div>
+            <span class="level-badge" id="level-badge"></span>
+          </div>
+
+          <div class="command-meta">
+            <span>本节命令 <strong id="command-count"></strong></span>
+            <span id="command-topic"></span>
+          </div>
+          <div class="command-box" aria-label="要练习的命令">
+            <span class="prompt" aria-hidden="true">$</span>
+            <code class="target" id="target"></code>
+          </div>
+
+          <label class="typing-label" for="typing-input">
+            <span>在这里输入命令</span>
+            <span>正确后按 Enter 继续</span>
+          </label>
+          <input class="typing-input" id="typing-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="feedback">
+          <p class="feedback" id="feedback" aria-live="polite">开始输入吧，注意空格和大小写。</p>
+
+          <div class="explanation">
+            <p class="explanation-title">中文注释</p>
+            <p id="explanation"></p>
+          </div>
+
+          <div class="actions">
+            <div class="action-group">
+              <button class="action-button" id="hint-button" type="button">显示提示</button>
+              <button class="action-button" id="reset-button" type="button">重来</button>
+            </div>
+            <button class="action-button primary" id="next-button" type="button" disabled>下一条命令 →</button>
+          </div>
+          <p class="safety-note">安全提示：这里只练习输入，不会在你的电脑上执行命令。练习涉及改动文件的命令时，请先确认路径和内容。</p>
+        </section>
+        <aside class="analysis-card" aria-labelledby="analysis-title">
+          <div class="analysis-heading">
+            <p class="eyebrow">理解命令 · 学会迁移</p>
+            <h2 id="analysis-title">当前命令拆解</h2>
+            <p class="analysis-subtitle">看看命令、选项和参数各自做什么。</p>
+          </div>
+          <p class="analysis-command" id="analysis-command"></p>
+          <div class="analysis-parts" id="analysis-parts" aria-live="polite"></div>
+          <nav class="analysis-pagination" id="analysis-pagination" aria-label="命令解析分页" hidden>
+            <button class="action-button analysis-page-button" id="analysis-previous" type="button">上一页</button>
+            <span class="analysis-page-label" id="analysis-page-label" aria-live="polite"></span>
+            <button class="action-button analysis-page-button" id="analysis-next" type="button">下一页</button>
+          </nav>
+          <div class="analysis-scenario">
+            <h3>实际使用场景</h3>
+            <p id="analysis-scenario"></p>
+          </div>
+          <p class="analysis-tip">记忆方法：先认命令，再看选项，最后确认参数指向的文件或目录。遇到不认识的选项，可用 <code>man 命令名</code> 查手册。</p>
+        </aside>
+        </div>
+
+        <section class="stats" aria-label="本次练习数据">
+          <div class="stat"><div class="stat-label">准确率</div><div class="stat-value" id="accuracy">—</div></div>
+          <div class="stat"><div class="stat-label">打字速度</div><div class="stat-value" id="speed">0 WPM</div></div>
+          <div class="stat"><div class="stat-label">已完成</div><div class="stat-value" id="completed">0 条</div></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+// 命令库与页面逻辑分开维护；每条命令包含输入内容、主题、难度和中文说明。
+window.LINUX_LESSONS = [
+      {
+        title: "终端入门", description: "认识终端、查看当前位置，并学习如何清理屏幕。", level: "入门", defaultDifficulty: "simple",
+        commands: [
+          { command: "pwd", topic: "查看位置", explanation: "<code>pwd</code> 是 print working directory 的缩写，用来显示当前所在目录的完整路径。" },
+          { command: "whoami", topic: "查看用户", explanation: "<code>whoami</code> 显示当前登录的用户名，帮助你确认正在使用哪个账户。" },
+          { command: "clear", topic: "清理屏幕", explanation: "<code>clear</code> 清除终端里显示的内容，让屏幕变整洁；它不会删除文件。" },
+          { command: "date", topic: "查看时间", explanation: "<code>date</code> 显示系统当前的日期和时间。" },
+          { command: "history", topic: "查看历史", explanation: "<code>history</code> 显示当前 shell 保存的命令历史，方便回顾之前输入过的内容。" },
+          { command: "man ls", topic: "查看帮助", difficulty: "general", explanation: "<code>man</code> 打开命令手册；<code>man ls</code> 查看 <code>ls</code> 的完整说明。按 <code>q</code> 退出。" },
+          { command: "echo hello", topic: "输出文字", explanation: "<code>echo</code> 在终端打印文字；这里会显示 <code>hello</code>。" }
+        ]
+      },
+      {
+        title: "查看文件", description: "练习列出目录内容、查看文件信息和阅读文本。", level: "基础", defaultDifficulty: "simple",
+        commands: [
+          { command: "ls", topic: "列出文件", explanation: "<code>ls</code> 列出当前目录里的文件和文件夹。" },
+          { command: "ls -lah", topic: "常用参数", difficulty: "general", explanation: "<code>-l</code> 详细列表；<code>-a</code> 包含隐藏文件；<code>-h</code> 用易读的 KB、MB 显示文件大小。" },
+          { command: "cat notes.txt", topic: "读取文件", explanation: "<code>cat</code> 把文件内容显示在终端；这里读取名为 <code>notes.txt</code> 的文件。" },
+          { command: "head -n 5 notes.txt", topic: "查看开头", difficulty: "general", explanation: "<code>head</code> 查看文件开头；<code>-n 5</code> 表示只显示前 5 行。" },
+          { command: "less notes.txt", topic: "分页阅读", explanation: "<code>less</code> 可以分页查看长文件。按 <code>q</code> 退出查看。" },
+          { command: "tail -n 10 app.log", topic: "查看末尾", difficulty: "general", explanation: "<code>tail</code> 查看文件末尾；<code>-n 10</code> 表示显示最后 10 行。" },
+          { command: "wc -l notes.txt", topic: "统计行数", difficulty: "general", explanation: "<code>wc</code> 统计文本数量；<code>-l</code> 表示只统计行数。" },
+          { command: "stat notes.txt", topic: "查看文件属性", difficulty: "general", explanation: "<code>stat</code> 显示文件大小、权限和最近修改时间等详细属性。" }
+        ]
+      },
+      {
+        title: "目录导航", description: "熟悉进入目录、返回上级和使用路径。", level: "基础", defaultDifficulty: "simple",
+        commands: [
+          { command: "cd Documents", topic: "进入目录", explanation: "<code>cd</code> 是 change directory，进入名为 <code>Documents</code> 的子目录。" },
+          { command: "cd ..", topic: "返回上级", explanation: "<code>..</code> 表示上一级目录，所以 <code>cd ..</code> 会返回上一层。" },
+          { command: "cd ~", topic: "回到家目录", explanation: "<code>~</code> 代表当前用户的家目录；<code>cd ~</code> 会回到那里。" },
+          { command: "mkdir -p projects/demo", topic: "创建目录", difficulty: "general", explanation: "<code>mkdir</code> 创建目录；<code>-p</code> 会一并创建缺少的父目录，已存在时也不会报错。" },
+          { command: "mkdir projects", topic: "新建文件夹", explanation: "<code>mkdir</code> 创建一个新目录；父目录必须已经存在。" },
+          { command: "tree -L 2", topic: "查看目录树", difficulty: "general", explanation: "<code>tree</code> 以树状结构显示目录；<code>-L 2</code> 将展示深度限制为两层（可能需要先安装 tree）。" }
+        ]
+      },
+      {
+        title: "搜索与筛选", description: "使用关键词搜索文件内容，并用管道连接命令。", level: "进阶", defaultDifficulty: "general",
+        commands: [
+          { command: "grep -n error app.log", topic: "搜索文本", explanation: "<code>grep</code> 搜索匹配内容；<code>-n</code> 同时显示行号；这里在 <code>app.log</code> 中找 <code>error</code>。" },
+          { command: "grep -i hello notes.txt", topic: "忽略大小写", explanation: "<code>-i</code> 让 <code>grep</code> 忽略大小写，因此 <code>Hello</code> 和 <code>hello</code> 都会匹配。" },
+          { command: "ls | grep .txt", topic: "使用管道", difficulty: "complex", explanation: "<code>|</code>（管道）把左边命令的输出交给右边命令；这里从文件列表中筛选包含 <code>.txt</code> 的行。" },
+          { command: "find . -name '*.txt'", topic: "查找文件", difficulty: "complex", explanation: "<code>find</code> 从 <code>.</code>（当前目录）开始查找；<code>-name</code> 按名称匹配。引号可避免星号被 shell 提前展开。" },
+          { command: "grep -R \"TODO\" src/", topic: "递归搜索", difficulty: "complex", explanation: "<code>-R</code> 让 <code>grep</code> 递归搜索 <code>src/</code> 目录中的文件；这里查找 TODO 标记。" },
+          { command: "find . -type f -size +10M", topic: "按大小查找", difficulty: "complex", explanation: "<code>-type f</code> 只找普通文件；<code>-size +10M</code> 匹配大于 10 MB 的文件。" },
+          { command: "sort names.txt | uniq -c", topic: "排序去重", difficulty: "complex", explanation: "<code>sort</code> 排序后交给 <code>uniq -c</code>；<code>-c</code> 会统计连续重复行的次数。" },
+          { command: "cut -d ':' -f 1 /etc/passwd", topic: "按分隔符取列", difficulty: "complex", explanation: "<code>cut</code> 按列提取文本；<code>-d ':'</code> 指定冒号为分隔符，<code>-f 1</code> 取第一列。" },
+          { command: "history | tail -n 5", topic: "组合命令", difficulty: "complex", explanation: "管道把命令历史交给 <code>tail</code>；<code>-n 5</code> 只显示最后 5 条。" }
+        ]
+      },
+      {
+        title: "文件操作", description: "练习复制、移动和检查文件；操作前要认真核对路径。", level: "进阶", defaultDifficulty: "general",
+        commands: [
+          { command: "cp notes.txt backup.txt", topic: "复制文件", explanation: "<code>cp</code> 复制文件；第一个参数是来源，第二个参数是新副本的路径。" },
+          { command: "mv draft.txt final.txt", topic: "移动或改名", explanation: "<code>mv</code> 移动文件，也常用于重命名；这里把 <code>draft.txt</code> 改名为 <code>final.txt</code>。" },
+          { command: "touch todo.txt", topic: "创建空文件", difficulty: "simple", explanation: "<code>touch</code> 可以创建一个空文件；如果文件已经存在，通常会更新它的修改时间。" },
+          { command: "file photo.jpg", topic: "识别文件类型", difficulty: "simple", explanation: "<code>file</code> 检查文件内容并报告它识别出的类型，不只依赖文件扩展名。" },
+          { command: "cp -r photos/ backup/", topic: "复制目录", difficulty: "complex", explanation: "<code>-r</code> 表示递归复制目录及其内容；执行前要确认来源和目标路径，避免复制到错误位置。" },
+          { command: "ln -s /opt/project project-link", topic: "创建软链接", difficulty: "complex", explanation: "<code>ln -s</code> 创建软链接；第一个路径是目标，第二个参数是链接名称。" },
+          { command: "basename /home/lee/report.txt", topic: "提取文件名", explanation: "<code>basename</code> 从完整路径中取出最后的文件名，这里得到 <code>report.txt</code>。" }
+        ]
+      },
+      {
+        title: "权限与用户", description: "查看用户和文件权限，理解 chmod 的常用写法。", level: "进阶", defaultDifficulty: "general",
+        commands: [
+          { command: "id", topic: "查看用户 ID", difficulty: "simple", explanation: "<code>id</code> 显示当前用户的 UID、主组和所属组。" },
+          { command: "groups", topic: "查看用户组", difficulty: "simple", explanation: "<code>groups</code> 列出当前用户所属的用户组。" },
+          { command: "ls -l notes.txt", topic: "查看权限", difficulty: "simple", explanation: "<code>ls -l</code> 会显示文件类型、所有者、所属组和读写执行权限。" },
+          { command: "chmod u+x script.sh", topic: "添加执行权限", explanation: "<code>chmod</code> 修改权限；<code>u+x</code> 表示给文件所有者（user）添加执行（x）权限。" },
+          { command: "chmod 644 notes.txt", topic: "数字权限", explanation: "<code>644</code> 表示所有者可读写（6），组和其他用户只读（4）。请先理解权限再应用到真实文件。" },
+          { command: "umask 022", topic: "默认权限掩码", difficulty: "complex", explanation: "<code>umask</code> 查看或设置新建文件的默认权限掩码；设置会影响当前 shell 后续创建的文件。" },
+          { command: "chown alice:staff report.txt", topic: "更改所有者", difficulty: "complex", explanation: "<code>chown</code> 更改文件所有者和所属组；更改他人文件通常需要管理员权限，请谨慎使用。" }
+        ]
+      },
+      {
+        title: "进程与资源", description: "查看运行中的程序、系统负载和磁盘空间。", level: "进阶", defaultDifficulty: "general",
+        commands: [
+          { command: "ps", topic: "查看进程", difficulty: "simple", explanation: "<code>ps</code> 显示当前终端关联的进程。" },
+          { command: "ps aux", topic: "查看全部进程", explanation: "<code>a</code> 显示其他用户的进程，<code>u</code> 使用易读格式，<code>x</code> 包含没有终端的进程。" },
+          { command: "top", topic: "实时查看资源", explanation: "<code>top</code> 实时显示进程和系统资源占用；按 <code>q</code> 退出。" },
+          { command: "free -h", topic: "查看内存", difficulty: "simple", explanation: "<code>free</code> 查看内存使用；<code>-h</code> 以 KB、MB、GB 等易读单位显示。" },
+          { command: "df -h", topic: "查看磁盘空间", difficulty: "simple", explanation: "<code>df</code> 查看文件系统剩余空间；<code>-h</code> 使用易读单位显示。" },
+          { command: "du -sh Documents", topic: "查看目录大小", explanation: "<code>du</code> 统计目录占用；<code>-s</code> 只给总计，<code>-h</code> 使用易读单位。" },
+          { command: "uptime", topic: "查看运行时间", difficulty: "simple", explanation: "<code>uptime</code> 显示系统运行了多久、当前登录用户数和平均负载。" },
+          { command: "ps aux | grep sshd", topic: "筛选进程", difficulty: "complex", explanation: "用管道把进程列表交给 <code>grep</code>，筛选名称中包含 <code>sshd</code> 的进程。" }
+        ]
+      },
+      {
+        title: "网络基础", description: "认识网络地址、连接状态和常见的连通性检查命令。", level: "进阶", defaultDifficulty: "general",
+        commands: [
+          { command: "hostname", topic: "查看主机名", difficulty: "simple", explanation: "<code>hostname</code> 显示这台 Linux 计算机的主机名。" },
+          { command: "ip addr", topic: "查看网络地址", explanation: "<code>ip addr</code> 列出网络接口和 IP 地址；现代 Linux 常用 <code>ip</code> 工具查看网络信息。" },
+          { command: "ping -c 4 example.com", topic: "检查连通性", explanation: "<code>ping</code> 测试网络连通性；<code>-c 4</code> 表示发送 4 次后停止。" },
+          { command: "curl -I https://example.com", topic: "查看网站响应头", difficulty: "complex", explanation: "<code>curl</code> 访问指定网址；<code>-I</code> 只请求并显示 HTTP 响应头。" },
+          { command: "ss -tuln", topic: "查看监听端口", difficulty: "complex", explanation: "<code>ss</code> 查看套接字；<code>-t</code> TCP、<code>-u</code> UDP、<code>-l</code> 监听中、<code>-n</code> 显示数字地址。" },
+          { command: "dig example.com", topic: "查询域名", difficulty: "complex", explanation: "<code>dig</code> 查询 DNS 记录，帮助查看域名如何解析为网络地址（部分系统需安装 dnsutils）。" },
+          { command: "ssh user@server", topic: "远程登录", difficulty: "complex", explanation: "<code>ssh</code> 通过加密连接登录远程主机；将示例用户名和主机名替换为你有权限访问的设备。" }
+        ]
+      },
+      {
+        title: "压缩与归档", description: "练习查看、创建和解压常见归档文件。", level: "基础", defaultDifficulty: "general",
+        commands: [
+          { command: "tar -tzf backup.tar.gz", topic: "查看归档内容", explanation: "<code>-t</code> 列出内容，<code>-z</code> 处理 gzip 压缩，<code>-f</code> 指定归档文件。" },
+          { command: "tar -czf backup.tar.gz Documents/", topic: "创建 tar.gz", difficulty: "complex", explanation: "<code>-c</code> 创建归档，<code>-z</code> 使用 gzip 压缩，<code>-f</code> 后跟归档名；最后是要打包的目录。" },
+          { command: "tar -xzf backup.tar.gz", topic: "解压 tar.gz", difficulty: "complex", explanation: "<code>-x</code> 解包，<code>-z</code> 处理 gzip 压缩，<code>-f</code> 指定归档文件。注意解压位置和文件名。" },
+          { command: "zip -r backup.zip Documents/", topic: "创建 zip 压缩包", explanation: "<code>zip</code> 创建 zip 压缩包；<code>-r</code> 表示递归包含目录中的文件。" },
+          { command: "unzip -l backup.zip", topic: "列出 zip 内容", difficulty: "simple", explanation: "<code>unzip -l</code> 只列出压缩包内的文件，不会解压它们。" },
+          { command: "gzip report.txt", topic: "压缩单个文件", explanation: "<code>gzip</code> 使用 gzip 格式压缩文件，通常会生成 <code>report.txt.gz</code>。" }
+        ]
+      },
+      {
+        title: "重定向与管道", description: "学习命令输出的重定向、追加和组合方式。", level: "进阶", defaultDifficulty: "general",
+        commands: [
+          { command: "echo \"hello\"", topic: "输出带引号的文字", difficulty: "simple", explanation: "双引号把一段文字作为整体传给 <code>echo</code>，输出 hello。" },
+          { command: "echo \"hello\" > hello.txt", topic: "重定向输出", explanation: "<code>&gt;</code> 把输出写入文件；若文件已存在会覆盖内容。练习时不要直接在重要文件上尝试。" },
+          { command: "echo \"again\" >> hello.txt", topic: "追加输出", explanation: "<code>&gt;&gt;</code> 把输出追加到文件末尾，不会覆盖原有内容。" },
+          { command: "ls | less", topic: "分页查看输出", explanation: "<code>|</code> 把 <code>ls</code> 的输出交给 <code>less</code> 分页查看；按 <code>q</code> 退出。" },
+          { command: "sort names.txt | uniq", topic: "排序后去重", difficulty: "complex", explanation: "<code>sort</code> 先排序文本，再由 <code>uniq</code> 合并相邻的重复行。" },
+          { command: "grep error app.log > errors.txt", topic: "保存筛选结果", difficulty: "complex", explanation: "先用 <code>grep</code> 筛选包含 error 的行，再用 <code>&gt;</code> 将结果写入文件（已存在时会覆盖）。" }
+        ]
+      }
+    ];
+
+const additionalCommands = [
+  [
+    { command: "uname", topic: "查看系统名称", difficulty: "simple", explanation: "<code>uname</code> 显示操作系统名称。" },
+    { command: "uname -r", topic: "查看内核版本", difficulty: "general", explanation: "<code>-r</code> 显示 Linux 内核版本，常用于确认系统内核信息。" },
+    { command: "uname -a", topic: "查看系统信息", difficulty: "general", explanation: "<code>-a</code> 显示系统名称、主机名、内核版本和硬件架构等信息。" },
+    { command: "hostname", topic: "查看主机名", difficulty: "simple", explanation: "<code>hostname</code> 显示当前计算机在网络中的主机名。" },
+    { command: "type cd", topic: "识别命令类型", difficulty: "general", explanation: "<code>type</code> 说明一个名称对应的是别名、shell 内置命令还是外部程序；<code>cd</code> 是 shell 内置命令。" },
+    { command: "command -v python3", topic: "查找命令位置", difficulty: "general", explanation: "<code>command -v</code> 显示 shell 将运行哪个命令或它的路径。" },
+    { command: "printenv HOME", topic: "查看环境变量", difficulty: "simple", explanation: "<code>printenv</code> 显示环境变量的值；<code>HOME</code> 通常是当前用户的家目录路径。" },
+    { command: "help cd", topic: "查看内置命令帮助", difficulty: "general", explanation: "<code>help</code> 显示 Bash 内置命令的帮助；这里查看 <code>cd</code> 的说明。" },
+    { command: "date \"+%Y-%m-%d\"", topic: "格式化日期", difficulty: "complex", explanation: "<code>date</code> 支持格式符；<code>%Y</code> 年、<code>%m</code> 月、<code>%d</code> 日。" },
+    { command: "printf \"Linux practice\\n\"", topic: "格式化输出", difficulty: "complex", explanation: "<code>printf</code> 按格式输出文字；<code>\\n</code> 表示换行。" },
+    { command: "which git", topic: "查找程序路径", difficulty: "general", explanation: "<code>which</code> 查找 PATH 中可执行程序的位置；如果没有安装 Git，可能不会返回路径。" },
+    { command: "alias", topic: "查看命令别名", difficulty: "general", explanation: "<code>alias</code> 不带参数时显示当前 shell 中定义的命令别名。" },
+    { command: "env | grep PATH", topic: "筛选环境变量", difficulty: "complex", explanation: "管道把环境变量列表交给 <code>grep</code>，只显示名称中包含 PATH 的行。" }
+  ],
+  [
+    { command: "ls -lh", topic: "易读文件大小", difficulty: "general", explanation: "<code>-l</code> 显示详细列表，<code>-h</code> 将文件大小显示为 KB、MB 等易读单位。" },
+    { command: "ls -lt", topic: "按时间排序", difficulty: "general", explanation: "<code>-l</code> 显示详细列表，<code>-t</code> 按最近修改时间排序。" },
+    { command: "ls -A", topic: "显示隐藏文件", difficulty: "general", explanation: "<code>-A</code> 包含隐藏文件，但不显示代表当前目录和上级目录的 <code>.</code>、<code>..</code>。" },
+    { command: "ls -R", topic: "递归列出目录", difficulty: "complex", explanation: "<code>-R</code> 递归列出子目录内容；目录很多时输出可能较长。" },
+    { command: "head -n 20 notes.txt", topic: "查看前 20 行", difficulty: "general", explanation: "<code>head</code> 显示文件开头；<code>-n 20</code> 指定显示 20 行。" },
+    { command: "tail -f app.log", topic: "持续查看日志", difficulty: "complex", explanation: "<code>-f</code> 持续显示新增的日志内容；按 <code>Ctrl+C</code> 退出。" },
+    { command: "nl -ba notes.txt", topic: "显示行号", difficulty: "general", explanation: "<code>nl</code> 给文本行添加行号；<code>-ba</code> 也为空行编号。" },
+    { command: "sed -n '1,5p' notes.txt", topic: "选取指定行", difficulty: "complex", explanation: "<code>sed -n</code> 关闭默认输出；<code>1,5p</code> 只打印第 1 到第 5 行。" },
+    { command: "ls -1", topic: "每行显示一个文件", difficulty: "simple", explanation: "<code>-1</code>（数字一）让 <code>ls</code> 每行显示一个文件名。" },
+    { command: "du -h notes.txt", topic: "查看文件占用", difficulty: "general", explanation: "<code>du</code> 查看文件或目录占用的磁盘空间；<code>-h</code> 使用易读单位。" },
+    { command: "xxd -l 16 sample.bin", topic: "查看文件十六进制", difficulty: "complex", explanation: "<code>xxd</code> 以十六进制形式查看文件；<code>-l 16</code> 只查看前 16 个字节。" },
+    { command: "od -An -tx1 sample.bin", topic: "查看字节内容", difficulty: "complex", explanation: "<code>od</code> 显示文件字节；<code>-An</code> 隐藏地址，<code>-tx1</code> 按单字节十六进制输出。" }
+  ],
+  [
+    { command: "cd /", topic: "进入根目录", difficulty: "simple", explanation: "<code>/</code> 是 Linux 文件系统的根目录；<code>cd /</code> 会进入根目录。" },
+    { command: "cd -", topic: "返回上一个目录", difficulty: "general", explanation: "<code>cd -</code> 在当前目录和上一次所在目录之间切换。" },
+    { command: "cd /var/log", topic: "进入系统日志目录", difficulty: "simple", explanation: "<code>cd</code> 后跟绝对路径可直接进入指定目录；系统日志常放在 <code>/var/log</code>。" },
+    { command: "cd ../..", topic: "向上两级", difficulty: "general", explanation: "每个 <code>..</code> 表示上一级目录，所以连续两个会向上移动两层。" },
+    { command: "pwd -P", topic: "显示真实路径", difficulty: "general", explanation: "<code>-P</code> 显示当前目录的物理路径，解析路径中的符号链接。" },
+    { command: "ls -d */", topic: "只列出子目录", difficulty: "complex", explanation: "<code>-d</code> 列出目录本身，<code>*/</code> 匹配当前目录下的子目录。" },
+    { command: "rmdir empty-folder", topic: "删除空目录", difficulty: "general", explanation: "<code>rmdir</code> 只能删除空目录；它不会删除目录里的文件。" },
+    { command: "mkdir -v reports", topic: "显示创建过程", difficulty: "general", explanation: "<code>-v</code>（verbose）在创建目录时显示操作信息。" },
+    { command: "mkdir -p work/src work/test", topic: "一次创建多个目录", difficulty: "general", explanation: "<code>-p</code> 可创建缺少的父目录；这里同时创建两个目录路径。" },
+    { command: "realpath notes.txt", topic: "查看绝对路径", difficulty: "general", explanation: "<code>realpath</code> 将路径解析为绝对路径；目标文件或目录通常需要存在。" },
+    { command: "dirs", topic: "查看目录栈", difficulty: "complex", explanation: "<code>dirs</code> 显示 shell 的目录栈，常和 <code>pushd</code>、<code>popd</code> 配合使用。" },
+    { command: "pushd projects", topic: "切换并保存目录", difficulty: "complex", explanation: "<code>pushd</code> 切换到指定目录，并把原目录保存在目录栈中，方便之后返回。" },
+    { command: "popd", topic: "返回目录栈位置", difficulty: "complex", explanation: "<code>popd</code> 移除目录栈顶部并切换到该目录；需要目录栈中已有记录。" },
+    { command: "find . -maxdepth 2 -type d", topic: "查看浅层目录", difficulty: "complex", explanation: "<code>-maxdepth 2</code> 限制查找深度，<code>-type d</code> 只匹配目录。" }
+  ],
+  [
+    { command: "grep -c error app.log", topic: "统计匹配行数", difficulty: "general", explanation: "<code>-c</code> 让 <code>grep</code> 输出匹配行的数量，而不是匹配行内容。" },
+    { command: "grep -v DEBUG app.log", topic: "排除匹配行", difficulty: "general", explanation: "<code>-v</code> 反转匹配结果，显示不包含 <code>DEBUG</code> 的行。" },
+    { command: "grep -w root /etc/passwd", topic: "匹配完整单词", difficulty: "general", explanation: "<code>-w</code> 要求匹配完整单词，避免匹配更长单词中的相同片段。" },
+    { command: "grep -E 'error|warning' app.log", topic: "扩展正则搜索", difficulty: "complex", explanation: "<code>-E</code> 启用扩展正则表达式；竖线 <code>|</code> 表示匹配 error 或 warning。" },
+    { command: "grep -n '^[A-Z]' names.txt", topic: "用正则匹配行首", difficulty: "complex", explanation: "正则中的 <code>^</code> 表示行首，<code>[A-Z]</code> 表示一个大写英文字母。" },
+    { command: "find . -type f", topic: "查找普通文件", difficulty: "general", explanation: "<code>-type f</code> 让 <code>find</code> 只查找普通文件，不包含目录。" },
+    { command: "find . -iname '*.jpg'", topic: "忽略大小写查找", difficulty: "complex", explanation: "<code>-iname</code> 按名称查找且忽略大小写；引号可避免星号被 shell 提前展开。" },
+    { command: "find . -mtime -7 -type f", topic: "查找近期修改文件", difficulty: "complex", explanation: "<code>-mtime -7</code> 匹配最近 7 天内修改的文件；<code>-type f</code> 限定为普通文件。" },
+    { command: "awk '{print $1}' access.log", topic: "提取文本第一列", difficulty: "complex", explanation: "<code>awk</code> 默认按空白分列；<code>$1</code> 表示每一行的第一列。" },
+    { command: "sed -n '10,20p' app.log", topic: "查看指定行范围", difficulty: "complex", explanation: "<code>sed -n</code> 关闭默认输出；<code>10,20p</code> 打印第 10 到第 20 行。" },
+    { command: "rg TODO src/", topic: "快速搜索代码", difficulty: "general", explanation: "<code>rg</code>（ripgrep）递归搜索文件内容；部分系统可能需要单独安装。" }
+  ],
+  [
+    { command: "cp -i notes.txt backup.txt", topic: "复制前询问", difficulty: "general", explanation: "<code>-i</code> 在覆盖目标文件前询问确认，降低误覆盖风险。" },
+    { command: "cp -v notes.txt backup.txt", topic: "显示复制过程", difficulty: "general", explanation: "<code>-v</code> 在复制时显示正在处理的文件名。" },
+    { command: "cp -a project/ project-backup/", topic: "保留属性复制目录", difficulty: "complex", explanation: "<code>-a</code> 归档模式递归复制，并尽量保留权限、时间等属性；先确认目标路径。" },
+    { command: "mv -i draft.txt final.txt", topic: "移动前询问", difficulty: "general", explanation: "<code>-i</code> 在覆盖已有目标前先询问确认。" },
+    { command: "mv -n draft.txt archive/", topic: "避免覆盖移动", difficulty: "general", explanation: "<code>-n</code> 不覆盖已存在的目标文件；这里把文件移入 archive 目录。" },
+    { command: "install -m 644 config.example config.bak", topic: "复制并设置权限", difficulty: "complex", explanation: "<code>install</code> 复制文件并设置权限；<code>-m 644</code> 指定权限为所有者可读写、其他人只读。" },
+    { command: "readlink project-link", topic: "查看软链接目标", difficulty: "general", explanation: "<code>readlink</code> 显示符号链接指向的路径。" },
+    { command: "basename /var/log/syslog", topic: "从路径提取名称", difficulty: "simple", explanation: "<code>basename</code> 提取路径最后一部分，这里得到 <code>syslog</code>。" },
+    { command: "dirname /var/log/syslog", topic: "从路径提取目录", difficulty: "general", explanation: "<code>dirname</code> 提取文件路径所在的目录，这里得到 <code>/var/log</code>。" },
+    { command: "rm -i old-notes.txt", topic: "交互式删除文件", difficulty: "complex", explanation: "<code>rm</code> 删除文件；<code>-i</code> 会先询问确认。删除后通常无法轻易恢复，请核对文件名。" },
+    { command: "rmdir empty-backup", topic: "删除空文件夹", difficulty: "general", explanation: "<code>rmdir</code> 只删除空目录，不会递归删除目录中的内容。" },
+    { command: "mkdir -p archive/2026", topic: "创建多级文件夹", difficulty: "simple", explanation: "<code>-p</code> 自动创建路径中不存在的父目录。" },
+    { command: "cp --parents report.txt backup/", topic: "保留目录结构复制", difficulty: "complex", explanation: "<code>--parents</code> 在目标路径中保留源文件的目录结构；先检查目标目录。" }
+  ],
+  [
+    { command: "ls -ld shared/", topic: "查看目录权限", difficulty: "simple", explanation: "<code>-d</code> 显示目录本身而不是目录内容，<code>-l</code> 显示详细权限。" },
+    { command: "chmod g+w report.txt", topic: "给用户组添加写权限", difficulty: "general", explanation: "<code>g+w</code> 给文件所属组添加写权限；更改前确认这是预期权限。" },
+    { command: "chmod o-rwx private.txt", topic: "移除其他用户权限", difficulty: "general", explanation: "<code>o-rwx</code> 移除其他用户的读、写、执行权限。" },
+    { command: "chmod 755 deploy.sh", topic: "设置常用脚本权限", difficulty: "general", explanation: "<code>755</code> 表示所有者可读写执行，组和其他用户可读、执行。" },
+    { command: "chmod 600 private.txt", topic: "设置私有文件权限", difficulty: "general", explanation: "<code>600</code> 表示只有文件所有者可读写，其他用户没有权限。" },
+    { command: "chgrp developers report.txt", topic: "更改所属组", difficulty: "complex", explanation: "<code>chgrp</code> 更改文件所属组；你需要有足够权限才能修改。" },
+    { command: "getfacl report.txt", topic: "查看访问控制列表", difficulty: "complex", explanation: "<code>getfacl</code> 查看文件的访问控制列表（ACL），能显示比传统权限位更细的规则。" },
+    { command: "setfacl -m u:lee:r notes.txt", topic: "为用户添加 ACL", difficulty: "complex", explanation: "<code>setfacl</code> 修改 ACL；<code>u:lee:r</code> 为用户 lee 添加只读权限。执行前核对用户和文件。" },
+    { command: "sudo -l", topic: "查看 sudo 权限", difficulty: "general", explanation: "<code>sudo -l</code> 列出当前用户被允许使用 sudo 执行的命令；不会执行这些命令。" },
+    { command: "namei -l /home/lee/report.txt", topic: "逐级查看路径权限", difficulty: "complex", explanation: "<code>namei -l</code> 展示路径每一级目录和文件的权限，有助于排查访问问题。" },
+    { command: "stat -c '%A %a %n' notes.txt", topic: "格式化查看权限", difficulty: "complex", explanation: "<code>stat -c</code> 指定输出格式；<code>%A</code> 权限文本、<code>%a</code> 数字权限、<code>%n</code> 文件名。" },
+    { command: "last -n 5", topic: "查看最近登录记录", difficulty: "general", explanation: "<code>last</code> 显示系统登录历史；<code>-n 5</code> 限制为最近 5 条记录。" },
+    { command: "umask -S", topic: "以符号形式查看掩码", difficulty: "complex", explanation: "<code>-S</code> 以可读的符号形式显示当前 shell 的默认权限掩码。" }
+  ],
+  [
+    { command: "ps -ef", topic: "完整格式查看进程", difficulty: "general", explanation: "<code>-e</code> 选择所有进程，<code>-f</code> 使用完整格式显示进程信息。" },
+    { command: "pgrep -a sshd", topic: "按名称查进程", difficulty: "general", explanation: "<code>pgrep</code> 按名称查找进程；<code>-a</code> 同时显示完整命令行。" },
+    { command: "pidof sshd", topic: "查看程序进程号", difficulty: "general", explanation: "<code>pidof</code> 查找指定程序正在运行的进程 ID；程序未运行时不会有结果。" },
+    { command: "ps -u \"$USER\"", topic: "查看自己的进程", difficulty: "complex", explanation: "<code>-u</code> 按用户筛选；<code>$USER</code> 是当前登录用户名对应的环境变量。" },
+    { command: "jobs -l", topic: "查看后台任务", difficulty: "general", explanation: "<code>jobs -l</code> 列出当前 shell 启动的后台或暂停任务，并显示进程 ID。" },
+    { command: "vmstat 1 5", topic: "观察系统资源变化", difficulty: "complex", explanation: "<code>vmstat</code> 报告进程、内存和 I/O 状态；参数表示每秒采样一次，共 5 次。" },
+    { command: "watch -n 2 df -h", topic: "定时刷新磁盘信息", difficulty: "complex", explanation: "<code>watch</code> 每两秒重复运行 <code>df -h</code>；按 <code>Ctrl+C</code> 退出。" },
+    { command: "lsof -p 1234", topic: "查看进程打开的文件", difficulty: "complex", explanation: "<code>lsof</code> 列出进程打开的文件；将示例进程号 <code>1234</code> 替换为实际 PID。" },
+    { command: "kill -0 1234", topic: "检查进程是否存在", difficulty: "complex", explanation: "<code>kill -0</code> 不发送终止信号，只检查是否有权限向指定 PID 发送信号。" },
+    { command: "ps -o pid,comm,%cpu,%mem", topic: "选择进程显示列", difficulty: "complex", explanation: "<code>-o</code> 指定要显示的列：进程号、命令名、CPU 和内存占用。" },
+    { command: "free -m", topic: "以 MB 查看内存", difficulty: "simple", explanation: "<code>-m</code> 让 <code>free</code> 以 MiB 为单位显示内存统计。" },
+    { command: "df -i", topic: "查看 inode 使用量", difficulty: "complex", explanation: "<code>-i</code> 显示 inode 使用情况；文件系统 inode 用尽时，即使还有磁盘空间也可能无法新建文件。" }
+  ],
+  [
+    { command: "ip route", topic: "查看路由表", difficulty: "general", explanation: "<code>ip route</code> 显示系统的网络路由规则和默认网关。" },
+    { command: "ip link", topic: "查看网络接口", difficulty: "general", explanation: "<code>ip link</code> 显示网络接口及其启用状态。" },
+    { command: "ip -s link", topic: "查看接口流量统计", difficulty: "complex", explanation: "<code>-s</code> 显示网络接口收发数据包和错误的统计信息。" },
+    { command: "ping -c 1 127.0.0.1", topic: "测试本机网络栈", difficulty: "simple", explanation: "<code>127.0.0.1</code> 是本机回环地址；<code>-c 1</code> 只发送一次测试包。" },
+    { command: "getent hosts example.com", topic: "查询主机地址", difficulty: "general", explanation: "<code>getent hosts</code> 通过系统配置的名称服务查询主机地址。" },
+    { command: "dig +short example.com", topic: "简洁查询 DNS", difficulty: "general", explanation: "<code>+short</code> 让 <code>dig</code> 只输出简短的 DNS 查询结果。" },
+    { command: "nslookup example.com", topic: "使用 nslookup 查询域名", difficulty: "general", explanation: "<code>nslookup</code> 查询域名对应的 DNS 信息；部分系统需要安装相关工具。" },
+    { command: "ss -tn", topic: "查看 TCP 连接", difficulty: "complex", explanation: "<code>-t</code> 只显示 TCP 套接字，<code>-n</code> 以数字形式显示地址和端口。" },
+    { command: "ip route get 1.1.1.1", topic: "查询目标路由", difficulty: "complex", explanation: "<code>ip route get</code> 显示系统访问指定 IP 时会选择的路由和网络接口。" },
+    { command: "traceroute -m 5 example.com", topic: "追踪网络路径", difficulty: "complex", explanation: "<code>traceroute</code> 追踪到目标的网络跳点；<code>-m 5</code> 限制最多 5 跳。" },
+    { command: "curl --max-time 5 https://example.com", topic: "设置请求超时", difficulty: "complex", explanation: "<code>--max-time 5</code> 将请求最长时间限制为 5 秒；命令会连接到示例网站。" },
+    { command: "wget --spider https://example.com", topic: "检查网址是否可访问", difficulty: "complex", explanation: "<code>--spider</code> 检查网址而不下载文件；需要网络连接和 wget 工具。" },
+    { command: "nc -vz example.com 443", topic: "测试端口连通性", difficulty: "complex", explanation: "<code>nc</code> 测试到示例主机 443 端口的连接；<code>-z</code> 只扫描，<code>-v</code> 显示详情。" }
+  ],
+  [
+    { command: "tar -cf backup.tar Documents/", topic: "创建 tar 归档", difficulty: "general", explanation: "<code>-c</code> 创建归档，<code>-f</code> 指定归档名；此命令只打包，不压缩。" },
+    { command: "tar -czvf backup.tar.gz Documents/", topic: "创建并显示压缩过程", difficulty: "complex", explanation: "<code>-c</code> 创建、<code>-z</code> gzip 压缩、<code>-v</code> 显示过程、<code>-f</code> 指定归档名。" },
+    { command: "tar -xvf backup.tar", topic: "解开 tar 归档", difficulty: "general", explanation: "<code>-x</code> 解包，<code>-v</code> 显示处理过程，<code>-f</code> 指定归档文件；注意当前解压目录。" },
+    { command: "tar -xvzf backup.tar.gz", topic: "显示 gzip 解压过程", difficulty: "complex", explanation: "<code>-x</code> 解包，<code>-z</code> 处理 gzip，<code>-v</code> 显示过程，<code>-f</code> 指定归档文件。" },
+    { command: "tar -cjf backup.tar.bz2 Documents/", topic: "创建 bzip2 压缩包", difficulty: "complex", explanation: "<code>-j</code> 使用 bzip2 压缩；<code>-c</code> 创建归档，<code>-f</code> 指定归档名。" },
+    { command: "gzip -k report.txt", topic: "压缩并保留原文件", difficulty: "general", explanation: "<code>-k</code> 在生成压缩文件后保留原始文件，避免默认移除源文件。" },
+    { command: "bzip2 -k report.txt", topic: "使用 bzip2 压缩", difficulty: "general", explanation: "<code>bzip2</code> 使用 bzip2 算法压缩；<code>-k</code> 保留原始文件。" },
+    { command: "xz -l backup.tar.xz", topic: "查看 xz 压缩信息", difficulty: "complex", explanation: "<code>xz -l</code> 显示 xz 压缩文件的大小和压缩率等信息。" },
+    { command: "zip -9 backup.zip notes.txt", topic: "提高 zip 压缩率", difficulty: "general", explanation: "<code>-9</code> 使用较高压缩等级；压缩时间可能增加。" },
+    { command: "unzip -t backup.zip", topic: "测试 zip 文件完整性", difficulty: "general", explanation: "<code>-t</code> 测试压缩包内容是否能正常读取，不会解压文件。" },
+    { command: "unzip -d restored backup.zip", topic: "指定解压目录", difficulty: "general", explanation: "<code>-d restored</code> 将 zip 文件解压到 <code>restored</code> 目录。" },
+    { command: "zcat app.log.gz | head -n 5", topic: "直接查看压缩日志", difficulty: "complex", explanation: "<code>zcat</code> 将 gzip 内容输出到终端，再由管道交给 <code>head</code> 查看前 5 行。" },
+    { command: "sha256sum backup.tar.gz", topic: "计算文件校验和", difficulty: "general", explanation: "<code>sha256sum</code> 计算 SHA-256 校验值，可用于比较文件是否完整一致。" },
+    { command: "7z l backup.7z", topic: "查看 7z 压缩包", difficulty: "complex", explanation: "<code>7z l</code> 列出 7z 压缩包内容；需要系统安装 p7zip 或 7-Zip 命令行工具。" }
+  ],
+  [
+    { command: "sort names.txt", topic: "排序文本行", difficulty: "simple", explanation: "<code>sort</code> 按默认规则排序文本行并输出结果，不会修改原文件。" },
+    { command: "uniq names.txt", topic: "过滤相邻重复行", difficulty: "general", explanation: "<code>uniq</code> 只合并相邻的重复行；通常先用 <code>sort</code> 排序。" },
+    { command: "tee output.txt", topic: "同时显示并保存输出", difficulty: "general", explanation: "<code>tee</code> 将管道输入同时显示在终端并写入文件；文件已存在时会覆盖。" },
+    { command: "grep -n error app.log | tee matches.txt", topic: "查看并保存搜索结果", difficulty: "complex", explanation: "<code>grep</code> 搜索错误行，<code>tee</code> 将结果显示出来并保存到文件。" },
+    { command: "sort names.txt | uniq -c | sort -nr", topic: "统计并按数量排序", difficulty: "complex", explanation: "先排序，再用 <code>uniq -c</code> 统计相邻重复行，最后 <code>sort -nr</code> 按数字倒序排列。" },
+    { command: "grep -n error app.log | wc -l", topic: "统计匹配行数", difficulty: "complex", explanation: "先找出包含 error 的行，再通过 <code>wc -l</code> 统计这些行的数量。" },
+    { command: "cut -d ':' -f 1 /etc/passwd | sort", topic: "提取并排序用户名", difficulty: "complex", explanation: "<code>cut</code> 按冒号分隔并取第一列，再通过管道交给 <code>sort</code> 排序。" },
+    { command: "find . -type f | wc -l", topic: "统计文件数量", difficulty: "complex", explanation: "<code>find</code> 列出普通文件，再由 <code>wc -l</code> 统计输出行数。" },
+    { command: "printf '%s\\n' pear apple | sort", topic: "格式化文本并排序", difficulty: "complex", explanation: "<code>printf</code> 为每个字符串输出一行；管道将结果交给 <code>sort</code> 排序。" },
+    { command: "paste names.txt scores.txt", topic: "并排合并文件列", difficulty: "general", explanation: "<code>paste</code> 将多个文件按行并排合并，默认用制表符分隔。" },
+    { command: "ls -l 2>/dev/null", topic: "隐藏错误输出", difficulty: "complex", explanation: "<code>2&gt;</code> 重定向标准错误；<code>/dev/null</code> 丢弃这些错误信息。" },
+    { command: "some-command >> app.log 2>&1", topic: "合并追加输出", difficulty: "complex", explanation: "<code>&gt;&gt;</code> 追加标准输出，<code>2&gt;&amp;1</code> 再将标准错误也指向同一位置；some-command 是占位示例。" },
+    { command: "printf '%s\\n' apple pear | sort -r", topic: "反向排序", difficulty: "general", explanation: "<code>sort -r</code> 反向排序；<code>printf</code> 将两个词分别输出到独立行。" },
+    { command: "ls -l | awk '{print $9}'", topic: "提取列表中的文件名", difficulty: "complex", explanation: "<code>awk</code> 按空白分列并打印第九列；不同系统的 <code>ls</code> 输出格式可能不同。" }
+  ]
+];
+
+window.LINUX_LESSONS.forEach((lesson, index) => {
+  lesson.commands.push(...additionalCommands[index]);
+});
+  </script>
+  <script>
+    const lessons = window.LINUX_LESSONS;
+
+    const storageKey = "linux-typing-practice-v1";
+    const soundStorageKey = "linux-typing-sound-v1";
+    const session = { lesson: 0, index: 0, mode: "all", randomCommands: [], completedIds: new Set(), hintedLength: 0, startedAt: null, hintShown: false, finished: false, analysisPage: 0 };
+    const elements = {
+      lessonList: document.getElementById("lesson-list"),
+      mode: document.getElementById("mode-select"),
+      soundToggle: document.getElementById("sound-toggle"),
+      soundVolume: document.getElementById("sound-volume"),
+      soundStatus: document.getElementById("sound-status"),
+      lessonEyebrow: document.getElementById("lesson-eyebrow"),
+      lessonTitle: document.getElementById("lesson-title"),
+      lessonDescription: document.getElementById("lesson-description"),
+      levelBadge: document.getElementById("level-badge"),
+      analysisCommand: document.getElementById("analysis-command"),
+      analysisParts: document.getElementById("analysis-parts"),
+      analysisPagination: document.getElementById("analysis-pagination"),
+      analysisPrevious: document.getElementById("analysis-previous"),
+      analysisNext: document.getElementById("analysis-next"),
+      analysisPageLabel: document.getElementById("analysis-page-label"),
+      analysisScenario: document.getElementById("analysis-scenario"),
+      commandCount: document.getElementById("command-count"),
+      commandTopic: document.getElementById("command-topic"),
+      target: document.getElementById("target"),
+      input: document.getElementById("typing-input"),
+      feedback: document.getElementById("feedback"),
+      explanation: document.getElementById("explanation"),
+      hint: document.getElementById("hint-button"),
+      reset: document.getElementById("reset-button"),
+      next: document.getElementById("next-button"),
+      accuracy: document.getElementById("accuracy"),
+      speed: document.getElementById("speed"),
+      completed: document.getElementById("completed"),
+      progressLabel: document.getElementById("progress-label"),
+      progressFill: document.getElementById("progress-fill"),
+      progressBar: document.querySelector('[role="progressbar"]')
+    };
+    const soundSettings = loadSoundSettings();
+    let audioContext = null;
+
+    function commandsForLesson(lessonIndex, mode) {
+      const lesson = lessons[lessonIndex];
+      const selectedMode = mode || session.mode;
+      if (selectedMode === "all" || selectedMode === "random") return lesson.commands;
+      return lesson.commands.filter(command => (command.difficulty || lesson.defaultDifficulty) === selectedMode);
+    }
+
+    function shuffleCommands(commands) {
+      const shuffled = [...commands];
+      for (let index = shuffled.length - 1; index > 0; index -= 1) {
+        const otherIndex = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[otherIndex]] = [shuffled[otherIndex], shuffled[index]];
+      }
+      return shuffled;
+    }
+
+    function currentCommands() {
+      return session.mode === "random" ? session.randomCommands : commandsForLesson(session.lesson);
+    }
+
+    function currentCommand() {
+      return currentCommands()[session.index];
+    }
+
+    const programDescriptions = {
+      pwd: "显示当前工作目录的路径。",
+      ls: "列出文件或目录的内容。",
+      cd: "切换当前工作目录。",
+      cat: "读取并显示文件内容。",
+      head: "显示文件开头的内容。",
+      tail: "显示文件末尾，或持续跟踪新增内容。",
+      grep: "在文本或文件中查找符合条件的内容。",
+      find: "从指定位置开始查找文件或目录。",
+      cp: "复制文件或目录。",
+      mv: "移动或重命名文件和目录。",
+      mkdir: "创建目录。",
+      rmdir: "删除空目录。",
+      chmod: "修改文件或目录的权限。",
+      tar: "创建、查看或解开归档文件。",
+      ps: "查看正在运行的进程。",
+      df: "查看文件系统的磁盘空间。",
+      du: "统计文件或目录占用的磁盘空间。",
+      ip: "查看或管理网络接口和路由信息。",
+      ping: "测试到目标主机的网络连通性。",
+      curl: "向网址发送请求并显示响应。",
+      ssh: "通过加密连接访问远程主机。",
+      echo: "在终端输出文字。",
+      printf: "按指定格式输出文字。",
+      sort: "排序文本行。",
+      uniq: "过滤或统计相邻重复行。",
+      cut: "按分隔符或字符位置提取文本字段。",
+      awk: "按规则处理文本行和字段。",
+      sed: "按规则筛选或转换文本。",
+      less: "分页查看长文本。",
+      wc: "统计文本的行数、单词数或字节数。",
+      touch: "创建空文件，或更新文件时间。",
+      rm: "删除文件。",
+      ln: "创建硬链接或符号链接。",
+      stat: "查看文件的详细属性。",
+      file: "识别文件内容的类型。",
+      tree: "以树状结构显示目录。",
+      uname: "显示操作系统和内核信息。",
+      date: "显示或格式化系统日期和时间。",
+      hostname: "查看计算机的主机名。",
+      id: "显示当前用户和用户组信息。",
+      groups: "列出当前用户所属的组。",
+      whoami: "显示当前登录的用户名。",
+      history: "显示当前 shell 的命令历史。",
+      man: "打开命令手册。",
+      help: "查看 shell 内置命令的帮助。",
+      which: "查找 PATH 中可执行程序的位置。",
+      command: "查询或运行 shell 命令。",
+      printenv: "显示环境变量的值。",
+      env: "显示或设置命令运行时的环境变量。",
+      alias: "查看或创建 shell 命令别名。",
+      basename: "从路径中提取最后一段名称。",
+      dirname: "从路径中提取目录部分。",
+      realpath: "将路径解析为绝对路径。",
+      pushd: "切换目录并保存目录栈。",
+      popd: "从目录栈取出目录并切换过去。",
+      dirs: "显示 shell 的目录栈。",
+      readlink: "查看符号链接的目标。",
+      install: "复制文件并设置权限，或创建目录。",
+      chown: "更改文件所有者和所属组。",
+      chgrp: "更改文件所属组。",
+      umask: "查看或设置新文件的默认权限掩码。",
+      getfacl: "查看文件的访问控制列表。",
+      setfacl: "设置文件的访问控制列表。",
+      sudo: "以受控的管理员权限运行命令，或查看授权规则。",
+      namei: "逐级显示路径中各目录和文件的信息。",
+      last: "查看系统登录历史。",
+      top: "动态查看进程和系统资源。",
+      free: "查看内存使用情况。",
+      uptime: "查看系统运行时间和平均负载。",
+      pgrep: "按名称查找进程。",
+      pidof: "查找程序对应的进程 ID。",
+      jobs: "查看当前 shell 的后台任务。",
+      vmstat: "查看进程、内存和 I/O 等系统统计。",
+      watch: "定时重复运行命令并刷新显示。",
+      lsof: "列出进程打开的文件和网络连接。",
+      kill: "向进程发送信号。",
+      ss: "查看套接字和网络连接。",
+      dig: "查询 DNS 信息。",
+      getent: "通过系统配置的名称服务查询记录。",
+      nslookup: "查询 DNS 服务器中的域名信息。",
+      traceroute: "查看数据包到目标经过的网络节点。",
+      wget: "从网络下载文件或检查网址。",
+      nc: "建立或测试网络连接。",
+      zip: "创建 ZIP 压缩包。",
+      unzip: "查看或解开 ZIP 压缩包。",
+      gzip: "使用 gzip 格式压缩或解压文件。",
+      bzip2: "使用 bzip2 格式压缩或解压文件。",
+      xz: "使用 xz 格式压缩或查看压缩文件。",
+      zcat: "将 gzip 压缩文件的内容输出到终端。",
+      sha256sum: "计算或校验文件的 SHA-256 摘要。",
+      paste: "按行合并多个文件的内容。",
+      tee: "将管道输入同时显示并写入文件。",
+      xxd: "以十六进制形式查看文件内容。",
+      od: "以指定格式查看文件中的字节。",
+      nl: "给文本行添加行号。",
+      rg: "快速递归搜索文件内容。",
+      "some-command": "这里是表示任意命令的占位符示例。"
+    };
+
+    const optionDescriptions = {
+      ls: { "-l": "使用长格式显示权限、所有者、大小和修改时间。", "-a": "同时显示以点开头的隐藏文件。", "-A": "显示隐藏文件，但省略 . 和 ..。", "-h": "将文件大小显示为 KB、MB 等易读单位。", "-t": "按最近修改时间排序。", "-R": "递归列出子目录内容。", "-d": "列出目录本身，而不是目录内容。", "-1": "每行只显示一个名称。" },
+      grep: { "-n": "显示匹配内容所在的行号。", "-i": "搜索时忽略大小写。", "-R": "递归搜索目录内的文件。", "-E": "使用扩展正则表达式。", "-c": "输出匹配行的数量。", "-v": "反转匹配结果，显示不匹配的行。", "-w": "只匹配完整单词。" },
+      find: { "-name": "按名称模式匹配，区分大小写。", "-iname": "按名称模式匹配，忽略大小写。", "-type": "按对象类型筛选，例如 f 表示普通文件、d 表示目录。", "-size": "按文件大小筛选。", "-mtime": "按最后修改时间筛选。", "-maxdepth": "限制查找的最大目录层数。" },
+      head: { "-n": "指定要显示的行数。" }, tail: { "-n": "指定要显示的行数。", "-f": "持续等待并显示文件新增内容。" },
+      cp: { "-r": "递归复制目录及其内容。", "-i": "覆盖目标前先询问。", "-v": "显示正在处理的文件。", "-a": "递归复制并尽量保留文件属性。", "--parents": "在目标位置保留源文件的目录结构。" },
+      mv: { "-i": "覆盖目标前先询问。", "-n": "不覆盖已存在的目标文件。" },
+      mkdir: { "-p": "自动创建缺少的父目录。", "-v": "显示创建目录的过程。" },
+      tree: { "-L": "限制显示的目录深度。" },
+      sort: { "-n": "按数值大小排序。", "-r": "反向排序。" },
+      uniq: { "-c": "在每行前显示该行重复的次数。" },
+      cut: { "-d": "指定字段分隔符。", "-f": "选择要输出的字段编号。" },
+      sed: { "-n": "关闭默认输出，只显示明确指定的内容。" },
+      nl: { "-b": "指定哪些行需要编号；a 表示所有行。" },
+      xxd: { "-l": "限制读取和显示的字节数。" },
+      od: { "-A": "选择地址栏的显示格式；n 表示不显示地址。", "-t": "指定输出的数据类型或进制格式。" },
+      chmod: {},
+      tar: { "-c": "创建一个新归档。", "-x": "从归档中解出文件。", "-t": "列出归档中的文件，不解包。", "-z": "通过 gzip 处理归档。", "-v": "逐项显示处理过程。", "-f": "指定归档文件名。", "-j": "通过 bzip2 处理归档。" },
+      zip: { "-r": "递归包含目录中的文件。", "-9": "使用较高压缩等级。" },
+      unzip: { "-l": "只列出压缩包内容。", "-t": "测试压缩包的完整性。", "-d": "指定解压目标目录。" },
+      gzip: { "-k": "压缩后保留原始文件。" }, bzip2: { "-k": "压缩后保留原始文件。" },
+      command: { "-v": "显示命令名称对应的程序或 shell 内置命令。" },
+      ping: { "-c": "指定发送的数据包数量。" }, curl: { "-I": "只获取并显示 HTTP 响应头。", "--max-time": "设置请求的最长等待时间（秒）。" },
+      ss: { "-t": "只显示 TCP 套接字。", "-u": "只显示 UDP 套接字。", "-l": "只显示正在监听的套接字。", "-n": "以数字形式显示地址和端口。" },
+      traceroute: { "-m": "设置最多经过的网络跳数。" }, nc: { "-v": "显示连接过程的详细信息。", "-z": "只检查端口，不发送应用数据。" },
+      ps: { "-e": "选择所有进程。", "-f": "使用完整格式显示进程信息。", "-o": "指定输出字段。", "-u": "按用户筛选进程。" },
+      pgrep: { "-a": "同时显示进程的完整命令行。" }, free: { "-h": "以 KB、MB、GB 等易读单位显示。", "-m": "以 MiB 为单位显示。" },
+      df: { "-h": "以 KB、MB、GB 等易读单位显示。", "-i": "显示 inode 使用情况。" }, du: { "-h": "以易读单位显示空间大小。", "-s": "只显示总计，不展开子项。" },
+      watch: { "-n": "设置重复运行命令的间隔秒数。" }, lsof: { "-p": "筛选指定进程 ID。" }, kill: { "-0": "不发送终止信号，只检查进程和权限。" },
+      ip: { "-s": "同时显示收发数据和错误的统计信息。" }, hostname: { "-I": "显示当前主机配置的 IP 地址。" }, date: {},
+      stat: { "-c": "使用指定的格式输出文件属性。" }, install: { "-m": "设置复制后文件的权限模式。" },
+      setfacl: { "-m": "添加或修改访问控制规则。" }, sudo: { "-l": "列出当前用户获准使用 sudo 执行的命令。" },
+      last: { "-n": "限制显示的登录记录数量。" }, vmstat: {},
+      wget: { "--spider": "只检查网址，不下载文件。" }, xz: { "-l": "显示压缩文件的大小等信息。" },
+    };
+
+    const optionValueDescriptions = {
+      "cut:-d": "后面的字符是字段分隔符。", "cut:-f": "后面的数字表示要提取的字段。",
+      "find:-name": "后面的文本是文件名模式。", "find:-iname": "后面的文本是忽略大小写的文件名模式。",
+      "find:-type": "后面的字母指定文件类型。", "find:-size": "后面的值指定大小条件。", "find:-mtime": "后面的值指定修改时间范围。",
+      "find:-maxdepth": "后面的数字指定查找深度。",
+      "head:-n": "后面的数字指定显示行数。", "tail:-n": "后面的数字指定显示行数。",
+      "tree:-L": "后面的数字指定目录深度。",
+      "tar:-f": "后面的路径是归档文件名。",
+      "ping:-c": "后面的数字是发送次数。",
+      "curl:--max-time": "后面的数字是最长等待秒数。",
+      "traceroute:-m": "后面的数字是最多追踪跳数。",
+      "watch:-n": "后面的数字是刷新间隔秒数。",
+      "lsof:-p": "后面的数字是进程 ID。",
+      "ps:-u": "后面的名称是要筛选的用户。",
+      "ps:-o": "后面的字段列表决定进程信息的显示列。",
+      "stat:-c": "后面的格式字符串决定显示哪些属性。",
+      "install:-m": "后面的数字是八进制权限模式。",
+      "unzip:-d": "后面的路径是解压目标目录。",
+      "nl:-b": "后面的字母 a 表示所有行都编号。",
+      "od:-A": "后面的字母 n 表示不显示地址。", "od:-t": "后面的格式指定字节的显示方式。"
+    };
+
+    const optionArgumentKeys = new Set(Object.keys(optionValueDescriptions));
+    const argumentDescriptions = {
+      ls: ["要查看的文件或目录路径"], cd: ["要进入的目录路径"], cat: ["要读取的文件路径"],
+      head: ["要查看的文件路径"], tail: ["要查看的文件路径"], less: ["要分页查看的文件路径"],
+      grep: ["要查找的文本或正则表达式", "要搜索的文件或目录路径"], find: ["开始查找的目录路径"],
+      cp: ["要复制的源文件或目录", "复制后的目标路径"], mv: ["要移动或重命名的源路径", "移动后的目标路径"],
+      mkdir: ["准备创建的目录路径"], rmdir: ["准备删除的空目录路径"], rm: ["准备删除的文件路径"],
+      chmod: ["权限规则或数字模式", "要修改权限的文件或目录"], chown: ["新的所有者或用户组", "要更改的文件路径"],
+      tar: ["归档中的文件或目录路径"], zip: ["压缩包名称或要压缩的文件路径"],
+      unzip: ["要读取或解压的压缩包路径"], ping: ["要测试连通性的主机或 IP"],
+      curl: ["要请求的网址"], ssh: ["远程登录名和主机地址"], dig: ["要查询的域名"],
+      hostname: ["主机名或查询目标"], date: ["输出格式或日期参数"], echo: ["要输出的文字"],
+      command: ["要检查或执行的命令名称"], which: ["要查找路径的命令名称"],
+      printf: ["输出格式字符串或要显示的文字"], sort: ["要排序的文件路径"],
+      uniq: ["要检查重复行的文件路径"], cut: ["要提取字段的文件路径"],
+      awk: ["要处理的规则或字段", "要处理的文件路径"], sed: ["要筛选的行或处理规则", "目标文件路径"],
+      stat: ["要查看属性的文件路径"], file: ["要识别类型的文件路径"], wc: ["要统计的文件路径"],
+      ps: ["筛选条件、进程用户或输出列"], pgrep: ["要查找的进程名称"], pidof: ["程序名称"],
+      lsof: ["进程 ID 或要检查的网络端口"], kill: ["要检查或发信号的进程 ID"],
+      getent: ["要查询的数据库或主机名称"], nslookup: ["要查询的域名"],
+      traceroute: ["要追踪路径的主机"], nc: ["目标主机和端口"], wget: ["要检查或下载的网址"],
+      gzip: ["要压缩的文件路径"], bzip2: ["要压缩的文件路径"], xz: ["要查看或压缩的文件路径"],
+      sha256sum: ["要计算校验值的文件路径"], readlink: ["符号链接路径"],
+      basename: ["要处理的文件路径"], dirname: ["要处理的目录或文件路径"],
+      realpath: ["要解析的文件或目录路径"], tree: ["要显示的目录路径"],
+      du: ["要统计大小的文件或目录路径"], df: ["要检查的文件系统或路径"],
+      setfacl: ["访问控制规则", "要设置规则的文件路径"], getfacl: ["要查看规则的文件路径"],
+      chgrp: ["新的所属组", "要更改所属组的文件路径"], paste: ["要合并的文件路径"]
+    };
+
+    const operatorDescriptions = {
+      "|": "管道：把左边命令的输出交给右边命令继续处理。",
+      ">": "将标准输出写入文件；目标文件存在时会被覆盖。",
+      ">>": "将标准输出追加到文件末尾，不覆盖已有内容。",
+      "2>": "将错误输出写入指定文件；目标文件存在时会被覆盖。",
+      "2>&1": "将错误输出也重定向到当前标准输出的位置。",
+      "<": "从指定文件读取输入，而不是从键盘读取。",
+      "&&": "只有左边命令成功时，才继续运行右边命令。",
+      "||": "只有左边命令失败时，才继续运行右边命令。"
+    };
+
+    const programScenarios = {
+      pwd: "刚打开终端或切换目录后，先确认当前所在路径，避免在错误位置操作文件。",
+      whoami: "在多人共用的电脑或远程终端中，确认当前登录的是哪个账户。",
+      clear: "终端输出太多、难以找到最新结果时清理屏幕；这不会删除文件。",
+      date: "排查日志时间异常或记录操作前，先核对系统日期和时间。",
+      history: "忘记之前输入过哪条命令，或想回顾最近的终端操作时。",
+      man: "忘记某个命令的参数含义时，打开该命令的官方手册查看用法。",
+      help: "查询 Bash 内置命令的说明，例如 cd 这类由 shell 自己提供的命令。",
+      echo: "快速在终端输出一段文字，或配合重定向保存简单文本时。",
+      printf: "需要按固定格式输出文字或为文本内容添加换行时。",
+      uname: "确认 Linux 内核或系统架构，排查软件兼容性问题时。",
+      hostname: "通过远程连接操作多台机器时，确认当前终端所在的主机。",
+      type: "不确定一个命令是别名、shell 内置命令还是外部程序时。",
+      command: "检查 shell 将调用哪个命令实现，或确认某个程序是否可用时。",
+      which: "查找 Git、Python 等程序在系统中的可执行文件路径时。",
+      printenv: "查看 HOME、PATH 等环境变量的当前值，排查程序配置问题时。",
+      env: "检查进程可用的环境变量，或理解程序从哪些环境配置启动时。",
+      alias: "查看当前终端里有哪些命令快捷名称时。",
+      tree: "项目文件夹层级较多，需要快速了解目录结构时。",
+      rmdir: "删除已经清空的临时目录时；它不会删除目录内的文件。",
+      realpath: "需要把相对路径转换成完整路径，确认文件实际位置时。",
+      dirs: "使用 pushd 和 popd 切换多个目录后，查看保存的目录栈时。",
+      pushd: "需要临时切换到另一个目录，并保留返回原目录的快捷方式时。",
+      popd: "完成临时目录操作后，从目录栈返回之前保存的位置时。",
+      touch: "为新笔记或练习创建一个空文件时。",
+      file: "文件扩展名不可靠，需要检查文件实际内容类型时。",
+      ln: "需要为常用目录创建快捷入口，而不复制目录内容时。",
+      install: "安装配置文件副本时，同时设置目标文件权限。",
+      readlink: "确认一个符号链接实际指向哪个文件或目录时。",
+      basename: "从完整文件路径中只取出文件名，用于脚本或整理输出时。",
+      dirname: "从完整文件路径中提取父目录，用于脚本处理路径时。",
+      id: "排查文件访问权限时，确认当前账户的 UID 和所属组。",
+      groups: "确认当前账户属于哪些组，排查组权限问题时。",
+      stat: "需要同时检查文件大小、权限和修改时间等属性时。",
+      chown: "管理员需要把文件所有权交给指定用户时；操作前应确认目标路径。",
+      chgrp: "需要调整文件所属组，使团队成员能按组权限访问时。",
+      umask: "检查新建文件默认权限为何与预期不同的时候。",
+      getfacl: "普通权限位看起来正确但用户仍无法访问时，检查额外 ACL 规则。",
+      setfacl: "需要给单个用户增加更细粒度的文件访问权限时。",
+      sudo: "确认当前账户具有哪些管理员授权，或按授权运行管理命令时。",
+      namei: "路径中的某一级目录权限阻止访问时，逐级检查完整路径。",
+      last: "核对这台机器最近有哪些用户登录过时。",
+      top: "系统响应变慢时，实时观察 CPU、内存和进程占用。",
+      free: "程序因为内存不足而变慢或退出时，检查当前内存余量。",
+      uptime: "快速查看系统运行多久以及当前平均负载时。",
+      pgrep: "已知程序名称、需要找到对应进程 ID 时。",
+      pidof: "确认指定服务或程序是否正在运行并获取它的进程 ID 时。",
+      jobs: "在当前 shell 中查找刚才放到后台的任务时。",
+      vmstat: "排查系统卡顿，观察内存、进程和 I/O 状态随时间变化时。",
+      watch: "希望定期刷新磁盘或内存状态，而不手动重复输入命令时。",
+      lsof: "某个文件无法卸载或端口被占用时，查找正在使用它的进程。",
+      kill: "只检查某个进程是否存在或自己是否有权操作它时；本示例不会终止进程。",
+      ls: "进入项目目录后，先检查文件、隐藏配置、权限和大小。",
+      cd: "在项目的源码、配置或日志目录之间切换。",
+      grep: "程序出现问题时，在日志或代码里定位关键词。",
+      find: "文件很多、不确定目标文件放在哪里时按条件查找。",
+      cat: "打开简短的配置或文本文件，快速查看完整内容。",
+      head: "日志很长时先查看开头几行，确认文件内容或格式。",
+      tail: "排查近期错误，查看日志末尾；跟踪模式可观察新增日志。",
+      cp: "修改重要文件前先复制一份备份，保留原始文件。",
+      mv: "整理文件名，或把文件移动到归档目录。",
+      mkdir: "开始一个新练习或项目时，创建需要的目录结构。",
+      chmod: "脚本无法执行或文件权限过宽时，查看并调整访问权限。",
+      ps: "电脑变慢或程序异常时，检查当前运行的进程。",
+      df: "保存大文件前确认磁盘空间是否充足。",
+      du: "找出项目中占用空间较大的目录。",
+      ping: "连接服务失败时，初步检查网络是否能到达目标主机。",
+      curl: "检查网站是否可访问，或查看服务器返回的 HTTP 信息。",
+      ss: "检查服务是否正在监听预期的网络端口。",
+      tar: "备份项目目录，或查看收到的归档包里有哪些文件。",
+      sort: "整理名单或统计结果，让相同内容排在一起。",
+      less: "需要阅读很长的配置或日志文件，并在内容中上下翻页时。",
+      wc: "想快速统计日志行数，或检查文本文件大致有多少内容时。",
+      sed: "只想从大型日志中抽出几行查看，而不打开整个文件时。",
+      getent: "排查域名或主机解析问题，并查看系统实际采用的查询结果时。",
+      nslookup: "快速检查域名是否能解析，以及 DNS 返回了什么信息时。",
+      traceroute: "网站无法连接时，初步查看网络路径在哪个节点中断。",
+      wget: "检查某个下载地址是否可用，但暂时不想保存文件时。",
+      nc: "诊断客户端是否能连接到服务端指定端口时。",
+      zip: "把项目文件整理成常见 ZIP 压缩包，方便分享或归档时。",
+      unzip: "收到 ZIP 压缩包后，先检查内容或解压到指定目录时。",
+      gzip: "压缩单个日志或文本文件，减少存储空间时。",
+      bzip2: "对较大的日志或归档进行压缩，或读取已有的 bzip2 文件时。",
+      xz: "查看或处理以 xz 格式保存的压缩归档时。",
+      zcat: "不解压到磁盘，直接查看 gzip 压缩日志中的文本时。",
+      sha256sum: "下载或复制文件后，比较校验值以确认文件是否完整一致。",
+      paste: "把两份按行对应的数据合并成表格样式时。",
+      tee: "希望在终端查看命令输出的同时留存一份结果时。",
+      xxd: "排查二进制文件或协议数据，想查看文件开头的字节内容时。",
+      od: "需要检查文件中的原始字节或不可见字符时。",
+      nl: "阅读长配置或日志文件时，为每一行添加行号方便讨论。",
+      rg: "在代码项目中快速查找函数名、TODO 标记或错误提示时。",
+      "some-command": "练习 shell 输出重定向语法时；some-command 只是占位符，不是实际程序。"
+    };
+
+    const exactScenarios = {
+      "ls -lah": "刚进入项目目录，想同时查看普通文件、隐藏文件、权限、修改时间和易读的文件大小。",
+      "grep -n error app.log": "程序运行失败后检查 app.log，快速定位包含 error 的行及其行号。",
+      "find . -name '*.txt'": "整理下载目录时，递归找出当前目录下所有扩展名为 .txt 的文件。",
+      "chmod u+x script.sh": "自己编写的脚本无法运行时，给文件所有者添加执行权限。",
+      "df -h": "安装软件或复制大文件前，检查各磁盘还剩多少空间。",
+      "tar -czf backup.tar.gz Documents/": "想把 Documents 目录打包压缩成一个文件，方便备份或传输。"
+    };
+
+    function tokenizeCommand(command) {
+      const operators = ["2>&1", "&&", "||", ">>", "2>", "|", ">", "<"];
+      const tokens = [];
+      let token = "";
+      let quote = "";
+      let escaped = false;
+      const pushToken = () => {
+        if (token) tokens.push(token);
+        token = "";
+      };
+
+      for (let index = 0; index < command.length; index += 1) {
+        const character = command[index];
+        if (quote) {
+          token += character;
+          if (escaped) escaped = false;
+          else if (character === "\\" && quote === '"') escaped = true;
+          else if (character === quote) quote = "";
+          continue;
+        }
+        if (character === "'" || character === '"') {
+          quote = character;
+          token += character;
+          continue;
+        }
+        if (/\s/.test(character)) {
+          pushToken();
+          continue;
+        }
+        const operator = operators.find(value => command.startsWith(value, index));
+        if (operator) {
+          pushToken();
+          tokens.push(operator);
+          index += operator.length - 1;
+          continue;
+        }
+        token += character;
+      }
+      pushToken();
+      return tokens;
+    }
+
+    function optionDescription(program, option) {
+      return optionDescriptions[program] && optionDescriptions[program][option]
+        ? optionDescriptions[program][option]
+        : `这是 ${program} 命令的 ${option} 选项；可查阅 man ${program} 确认详细含义。`;
+    }
+
+    function optionValueDescription(program, option) {
+      return optionValueDescriptions[`${program}:${option}`] || `这是 ${option} 选项需要的参数值。`;
+    }
+
+    function parseCommandParts(command) {
+      const tokens = tokenizeCommand(command);
+      const parts = [];
+      let program = "";
+      let positionalIndex = 0;
+      let pendingOption = null;
+      let pendingRedirection = null;
+      const addPart = (token, kind, meaning) => parts.push({ token, kind, meaning });
+
+      tokens.forEach(token => {
+        if (Object.prototype.hasOwnProperty.call(operatorDescriptions, token)) {
+          addPart(token, "运算符", operatorDescriptions[token]);
+          if (token === "|" || token === "&&" || token === "||") {
+            program = "";
+            positionalIndex = 0;
+          } else if (token === ">" || token === ">>" || token === "2>" || token === "<") {
+            pendingRedirection = token;
+          }
+          return;
+        }
+        if (pendingRedirection) {
+          const meaning = pendingRedirection === "<"
+            ? "这是命令读取输入的来源文件。"
+            : "这是重定向后保存或读取内容的目标路径。";
+          addPart(token, "路径", meaning);
+          pendingRedirection = null;
+          return;
+        }
+        if (pendingOption) {
+          addPart(token, "选项值", optionValueDescription(program, pendingOption));
+          pendingOption = null;
+          return;
+        }
+        if (!program) {
+          program = token.split(/[\\/]/).pop().toLowerCase();
+          addPart(token, "命令", programDescriptions[program] || `这是要运行的命令；可用 man ${program} 查看帮助。`);
+          return;
+        }
+        if (program === "ps" && token === "aux") {
+          addPart(token, "进程筛选", "这是 ps 的 BSD 风格选项组合：a 包含其他用户进程，u 使用详细格式，x 包含没有终端的进程。");
+          return;
+        }
+        if (token.startsWith("--")) {
+          const equalsIndex = token.indexOf("=");
+          const option = equalsIndex < 0 ? token : token.slice(0, equalsIndex);
+          addPart(option, "选项", optionDescription(program, option));
+          if (equalsIndex >= 0) {
+            addPart(token.slice(equalsIndex + 1), "选项值", optionValueDescription(program, option));
+          } else if (optionArgumentKeys.has(`${program}:${option}`)) {
+            pendingOption = option;
+          }
+          return;
+        }
+        if (token.length > 1 && token[0] === "-" && token[1] !== "-") {
+          for (let index = 1; index < token.length; index += 1) {
+            const option = `-${token[index]}`;
+            addPart(option, "选项", optionDescription(program, option));
+            if (optionArgumentKeys.has(`${program}:${option}`)) {
+              const attachedValue = token.slice(index + 1);
+              if (attachedValue) addPart(attachedValue, "选项值", optionValueDescription(program, option));
+              else pendingOption = option;
+              break;
+            }
+          }
+          return;
+        }
+        const descriptions = argumentDescriptions[program] || [];
+        const meaning = descriptions[Math.min(positionalIndex, Math.max(0, descriptions.length - 1))]
+          || `这是传给 ${program} 的路径、名称或其他参数；结合命令说明确认它的作用。`;
+        const kind = program === "cd" || program === "find" || program === "cp" || program === "mv" ? "路径或参数" : "参数";
+        addPart(token, kind, meaning);
+        positionalIndex += 1;
+      });
+      return parts;
+    }
+
+    function renderCommandAnalysis(command, lesson, resetPage = true) {
+      if (resetPage) session.analysisPage = 0;
+      elements.analysisCommand.textContent = `$ ${command.command}`;
+      elements.analysisParts.replaceChildren();
+      const parts = parseCommandParts(command.command);
+      const pageSize = 4;
+      const pageCount = Math.max(1, Math.ceil(parts.length / pageSize));
+      session.analysisPage = Math.min(session.analysisPage, pageCount - 1);
+      parts.slice(session.analysisPage * pageSize, (session.analysisPage + 1) * pageSize).forEach(part => {
+        const card = document.createElement("article");
+        card.className = "analysis-part";
+        const heading = document.createElement("div");
+        heading.className = "analysis-part-header";
+        const token = document.createElement("code");
+        token.className = "analysis-token";
+        token.textContent = part.token;
+        const kind = document.createElement("span");
+        kind.className = "analysis-kind";
+        kind.textContent = part.kind;
+        const meaning = document.createElement("p");
+        meaning.className = "analysis-meaning";
+        meaning.textContent = part.meaning;
+        heading.append(token, kind);
+        card.append(heading, meaning);
+        elements.analysisParts.append(card);
+      });
+      elements.analysisPagination.hidden = pageCount <= 1;
+      elements.analysisPageLabel.textContent = `${session.analysisPage + 1} / ${pageCount}`;
+      elements.analysisPrevious.disabled = session.analysisPage === 0;
+      elements.analysisNext.disabled = session.analysisPage === pageCount - 1;
+      const program = tokenizeCommand(command.command).find(token => !Object.prototype.hasOwnProperty.call(operatorDescriptions, token)) || "";
+      const programName = program.split(/[\\/]/).pop().toLowerCase();
+      elements.analysisScenario.textContent = command.scenario
+        || exactScenarios[command.command]
+        || programScenarios[programName]
+        || `在“${lesson.title}”中需要${command.topic}时，先确认这条命令的目标参数，再在相应的终端环境中使用。`;
+    }
+
+    function commandId(lessonIndex, command) {
+      return `${lessonIndex}:${command.command}`;
+    }
+
+    function loadProgress() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+        return saved && typeof saved === "object" ? saved : {};
+      } catch (error) {
+        console.warn("无法读取本地练习进度。", error);
+        return {};
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({ completedIds: [...session.completedIds] }));
+      } catch (error) {
+        console.warn("无法保存本地练习进度。", error);
+      }
+    }
+
+    function loadSoundSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(soundStorageKey) || "{}");
+        const settings = saved && typeof saved === "object" ? saved : {};
+        const volume = Number(settings.volume);
+        return {
+          enabled: typeof settings.enabled === "boolean" ? settings.enabled : true,
+          volume: Number.isFinite(volume) ? Math.min(0.18, Math.max(0, volume)) : 0.07
+        };
+      } catch (error) {
+        console.warn("无法读取音效设置。", error);
+        return { enabled: true, volume: 0.07 };
+      }
+    }
+
+    function saveSoundSettings() {
+      try {
+        localStorage.setItem(soundStorageKey, JSON.stringify(soundSettings));
+      } catch (error) {
+        console.warn("无法保存音效设置。", error);
+      }
+    }
+
+    function renderSoundControls() {
+      elements.soundToggle.textContent = soundSettings.enabled ? "音效：开" : "音效：静音";
+      elements.soundToggle.setAttribute("aria-pressed", String(soundSettings.enabled));
+      elements.soundVolume.value = String(soundSettings.volume);
+      elements.soundVolume.disabled = !soundSettings.enabled;
+      elements.soundStatus.textContent = !soundSettings.enabled ? "已关闭" : soundSettings.volume === 0 ? "静音" : "轻柔";
+    }
+
+    async function playFeedbackSound(kind) {
+      if (!soundSettings.enabled || soundSettings.volume === 0) return;
+      const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextConstructor) {
+        elements.soundStatus.textContent = "浏览器不支持";
+        return;
+      }
+      try {
+        if (!audioContext) audioContext = new AudioContextConstructor();
+        if (audioContext.state === "suspended") await audioContext.resume();
+      } catch (error) {
+        console.warn("无法播放打字音效。", error);
+        soundSettings.enabled = false;
+        saveSoundSettings();
+        renderSoundControls();
+        elements.soundStatus.textContent = "播放失败";
+        return;
+      }
+      if (!soundSettings.enabled) return;
+
+      const notes = kind === "complete"
+        ? [{ frequency: 523, offset: 0 }, { frequency: 659, offset: 0.09 }, { frequency: 784, offset: 0.18 }]
+        : [{ frequency: kind === "correct" ? 660 : 220, offset: 0 }];
+      const start = audioContext.currentTime;
+      notes.forEach(note => {
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        const noteStart = start + note.offset;
+        const duration = kind === "complete" ? 0.11 : kind === "correct" ? 0.045 : 0.075;
+        oscillator.type = kind === "wrong" ? "triangle" : "sine";
+        oscillator.frequency.setValueAtTime(note.frequency, noteStart);
+        gain.gain.setValueAtTime(0.0001, noteStart);
+        gain.gain.exponentialRampToValueAtTime(soundSettings.volume, noteStart + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, noteStart + duration);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start(noteStart);
+        oscillator.stop(noteStart + duration);
+      });
+    }
+
+    function renderLessons() {
+      elements.lessonList.replaceChildren();
+      lessons.forEach((lesson, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "lesson-button";
+        button.setAttribute("aria-current", String(index === session.lesson));
+        const commandCount = commandsForLesson(index).length;
+        button.disabled = commandCount === 0;
+        button.innerHTML = `<span>${lesson.title}</span><span class="lesson-count">${commandCount} 条</span>`;
+        button.addEventListener("click", () => {
+          session.lesson = index;
+          session.index = 0;
+          session.randomCommands = session.mode === "random" ? shuffleCommands(lesson.commands) : [];
+          resetCommand();
+          render();
+        });
+        elements.lessonList.append(button);
+      });
+    }
+
+    function renderTarget() {
+      const expected = currentCommand().command;
+      const typed = elements.input.value;
+      elements.target.replaceChildren();
+      for (let index = 0; index < expected.length; index += 1) {
+        const span = document.createElement("span");
+        span.textContent = expected[index];
+        if (index < typed.length) {
+          span.className = typed[index] === expected[index] ? "char-correct" : "char-wrong";
+        } else {
+          span.className = "char-pending";
+          if (index === typed.length) span.classList.add("caret");
+        }
+        elements.target.append(span);
+      }
+    }
+
+    function render() {
+      const lesson = lessons[session.lesson];
+      const command = currentCommand();
+      const commands = currentCommands();
+      const difficulty = command.difficulty || lesson.defaultDifficulty;
+      const difficultyNames = { simple: "简单", general: "一般", complex: "复杂" };
+      elements.lessonEyebrow.textContent = `课程 ${String(session.lesson + 1).padStart(2, "0")} / ${String(lessons.length).padStart(2, "0")}`;
+      elements.lessonTitle.textContent = lesson.title;
+      elements.lessonDescription.textContent = lesson.description;
+      elements.levelBadge.textContent = session.mode === "random" ? "随机" : difficultyNames[difficulty];
+      elements.commandCount.textContent = `${session.index + 1} / ${commands.length}`;
+      elements.commandTopic.textContent = `${command.topic} · ${difficultyNames[difficulty]}`;
+      elements.explanation.innerHTML = command.explanation;
+      renderCommandAnalysis(command, lesson);
+      elements.hint.disabled = session.hintShown;
+      elements.next.disabled = !session.finished;
+      elements.lessonList.querySelectorAll(".lesson-button").forEach((button, index) => {
+        button.setAttribute("aria-current", String(index === session.lesson));
+      });
+      renderTarget();
+      renderStats();
+      elements.input.focus();
+    }
+
+    function renderStats() {
+      const expected = currentCommand().command;
+      const typed = elements.input.value;
+      const manualInput = typed.slice(session.hintedLength);
+      const correct = [...manualInput].reduce((count, char, index) => count + (char === expected[session.hintedLength + index] ? 1 : 0), 0);
+      elements.accuracy.textContent = manualInput.length ? `${Math.round(correct / manualInput.length * 100)}%` : "—";
+      const elapsedMinutes = session.startedAt ? Math.max((Date.now() - session.startedAt) / 60000, 1 / 60) : 0;
+      const wpm = elapsedMinutes ? Math.round((correct / 5) / elapsedMinutes) : 0;
+      elements.speed.textContent = `${wpm} WPM`;
+      elements.completed.textContent = `${session.completedIds.size} 条`;
+      const total = lessons.reduce((sum, lesson) => sum + lesson.commands.length, 0);
+      const percent = Math.min(100, Math.round(session.completedIds.size / total * 100));
+      elements.progressLabel.textContent = `${session.completedIds.size} / ${total}`;
+      elements.progressFill.style.width = `${percent}%`;
+      elements.progressBar.setAttribute("aria-valuenow", String(percent));
+    }
+
+    function resetCommand() {
+      elements.input.value = "";
+      elements.input.disabled = false;
+      elements.feedback.className = "feedback";
+      elements.feedback.textContent = "开始输入吧，注意空格和大小写。";
+      elements.next.textContent = "下一条命令 →";
+      session.startedAt = null;
+      session.hintedLength = 0;
+      session.hintShown = false;
+      session.finished = false;
+    }
+
+    function showHint() {
+      if (session.hintShown) return;
+      session.hintShown = true;
+      const expected = currentCommand().command;
+      session.hintedLength = Math.max(1, Math.ceil(expected.length / 2));
+      elements.input.value = expected.slice(0, session.hintedLength);
+      session.startedAt = Date.now();
+      elements.feedback.textContent = "已填入前半部分，接着完成命令。";
+      elements.input.focus();
+      renderTarget();
+      renderStats();
+      elements.hint.disabled = true;
+    }
+
+    function submitCommand() {
+      if (session.finished) return;
+      const expected = currentCommand().command;
+      if (elements.input.value !== expected) {
+        elements.feedback.className = "feedback error";
+        elements.feedback.textContent = "还不完全正确：请检查拼写、空格和大小写。";
+        return;
+      }
+      session.finished = true;
+      session.completedIds.add(commandId(session.lesson, currentCommand()));
+      saveProgress();
+      elements.input.disabled = true;
+      elements.feedback.className = "feedback success";
+      elements.feedback.textContent = "正确！命令记住了吗？读一读中文注释再继续。";
+      elements.next.disabled = false;
+      renderStats();
+      void playFeedbackSound("complete");
+    }
+
+    elements.input.addEventListener("input", () => {
+      if (session.finished) return;
+      if (!session.startedAt) session.startedAt = Date.now();
+      renderTarget();
+      renderStats();
+      const expected = currentCommand().command;
+      const typed = elements.input.value;
+      if (typed === expected) submitCommand();
+    });
+
+    elements.input.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        submitCommand();
+        return;
+      }
+      if (session.finished || event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
+      const position = elements.input.selectionStart === null ? elements.input.value.length : elements.input.selectionStart;
+      void playFeedbackSound(event.key === currentCommand().command[position] ? "correct" : "wrong");
+    });
+
+    function goToNextCommand() {
+      if (!session.finished) return;
+      const commands = currentCommands();
+      let completedAll = false;
+      let randomCycle = false;
+      if (session.index + 1 < commands.length) {
+        session.index += 1;
+      } else if (session.mode === "random") {
+        session.randomCommands = shuffleCommands(lessons[session.lesson].commands);
+        if (session.randomCommands.length > 1 && session.randomCommands[0] === commands[commands.length - 1]) {
+          [session.randomCommands[0], session.randomCommands[1]] = [session.randomCommands[1], session.randomCommands[0]];
+        }
+        session.index = 0;
+        randomCycle = true;
+      } else if (session.mode === "all" && session.lesson + 1 < lessons.length) {
+        session.lesson += 1;
+        session.index = 0;
+      } else if (session.mode === "all") {
+        session.lesson = 0;
+        session.index = 0;
+        completedAll = true;
+      } else {
+        const availableLessons = lessons
+          .map((lesson, index) => ({ index, count: commandsForLesson(index).length }))
+          .filter(item => item.count > 0);
+        const currentPosition = availableLessons.findIndex(item => item.index === session.lesson);
+        if (currentPosition + 1 < availableLessons.length) {
+          session.lesson = availableLessons[currentPosition + 1].index;
+        } else {
+          session.lesson = availableLessons[0].index;
+          completedAll = true;
+        }
+        session.index = 0;
+      }
+      resetCommand();
+      render();
+      if (completedAll) {
+        elements.feedback.className = "feedback success";
+        elements.feedback.textContent = "太棒了！本模式的课程已完成，可以继续循环练习。";
+      } else if (randomCycle) {
+        elements.feedback.textContent = "这一轮随机题已完成，开始新一轮随机练习。";
+      }
+    }
+
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Enter" || !session.finished) return;
+      if (event.target instanceof HTMLElement && event.target.closest("button")) return;
+      event.preventDefault();
+      goToNextCommand();
+    });
+
+    elements.hint.addEventListener("click", showHint);
+    elements.analysisPrevious.addEventListener("click", () => {
+      session.analysisPage -= 1;
+      renderCommandAnalysis(currentCommand(), lessons[session.lesson], false);
+      elements.input.focus();
+    });
+    elements.analysisNext.addEventListener("click", () => {
+      session.analysisPage += 1;
+      renderCommandAnalysis(currentCommand(), lessons[session.lesson], false);
+      elements.input.focus();
+    });
+    elements.soundToggle.addEventListener("click", () => {
+      soundSettings.enabled = !soundSettings.enabled;
+      saveSoundSettings();
+      renderSoundControls();
+    });
+    elements.soundVolume.addEventListener("input", () => {
+      soundSettings.volume = Number(elements.soundVolume.value);
+      saveSoundSettings();
+      renderSoundControls();
+    });
+    elements.mode.addEventListener("change", () => {
+      session.mode = elements.mode.value;
+      session.lesson = lessons.findIndex((lesson, index) => commandsForLesson(index).length > 0);
+      session.index = 0;
+      session.randomCommands = session.mode === "random" ? shuffleCommands(lessons[session.lesson].commands) : [];
+      resetCommand();
+      renderLessons();
+      render();
+    });
+    elements.reset.addEventListener("click", () => {
+      resetCommand();
+      render();
+    });
+    elements.next.addEventListener("click", goToNextCommand);
+
+    const validCommandIds = new Set(lessons.flatMap((lesson, index) => lesson.commands.map(command => commandId(index, command))));
+    const savedIds = loadProgress().completedIds;
+    if (Array.isArray(savedIds)) {
+      savedIds.forEach(id => {
+        if (typeof id === "string" && validCommandIds.has(id)) session.completedIds.add(id);
+      });
+    }
+    renderSoundControls();
+    renderLessons();
+    render();
+  </script>
+</body>
+</html>
