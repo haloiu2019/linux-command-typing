@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Linux 命令打字练习</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: #0b1120;
+      color: #e5e7eb;
+      font-synthesis: none;
+      --muted: #9ca3af;
+      --panel: #111a2b;
+      --border: #263247;
+      --green: #6ee7b7;
+      --blue: #93c5fd;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 12% 0%, #14233a 0, transparent 38rem),
+        #0b1120;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+
+    .shell { max-width: 1040px; margin: auto; padding: 32px 22px 48px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 30px; }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-icon { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #31515a; border-radius: 13px; background: #102a2a; color: var(--green); font: 700 20px/1 monospace; }
+    h1 { margin: 0; font-size: 19px; letter-spacing: -.3px; }
+    .subtitle { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .header-note { color: var(--muted); font-size: 13px; }
+
+    .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; align-items: start; }
+    .sidebar, .card { border: 1px solid var(--border); border-radius: 16px; background: rgba(17, 26, 43, .9); }
+    .sidebar { padding: 17px 12px; }
+    .mode-toolbar { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin: -12px 0 14px; color: var(--muted); font-size: 13px; }
+    .mode-select { padding: 9px 32px 9px 12px; border: 1px solid #34415a; border-radius: 9px; background: #111a2b; color: #e5e7eb; cursor: pointer; }
+    .side-label { margin: 2px 9px 11px; color: #76849a; font-size: 11px; font-weight: 700; letter-spacing: 1.1px; }
+    .lesson-list { display: grid; gap: 5px; }
+    .lesson-button { display: flex; width: 100%; justify-content: space-between; align-items: center; padding: 10px 10px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: #cbd5e1; text-align: left; cursor: pointer; }
+    .lesson-button:hover { background: #18243a; }
+    .lesson-button[aria-current="true"] { border-color: #254746; background: #142a2c; color: var(--green); }
+    .lesson-count { color: #718096; font-size: 11px; }
+    .side-progress { margin: 20px 9px 4px; padding-top: 15px; border-top: 1px solid var(--border); }
+    .progress-label { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+    .progress-track { height: 5px; margin-top: 10px; overflow: hidden; border-radius: 8px; background: #263247; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: var(--green); transition: width .25s ease; }
+
+    main { min-width: 0; }
+    .card { padding: 24px; }
+    .lesson-heading { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+    .eyebrow { margin: 0 0 7px; color: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: .5px; }
+    h2 { margin: 0; font-size: 23px; }
+    .lesson-description { margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .level-badge { flex: 0 0 auto; padding: 6px 10px; border: 1px solid #34415a; border-radius: 20px; color: #aab8ca; font-size: 12px; }
+
+    .command-meta { display: flex; justify-content: space-between; align-items: center; margin: 25px 0 9px; color: var(--muted); font-size: 12px; }
+    .command-meta strong { color: #d1d9e6; font-weight: 600; }
+    .command-box { min-height: 82px; display: flex; align-items: center; padding: 19px 20px; border: 1px solid #2b3a51; border-radius: 12px; background: #090f1b; overflow-x: auto; }
+    .prompt { flex: 0 0 auto; padding-right: 12px; color: var(--green); font: 600 15px/1.8 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .target { white-space: pre; font: 600 17px/1.8 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .char-correct { color: var(--green); }
+    .char-wrong { color: #fca5a5; background: #572b35; border-radius: 2px; }
+    .char-pending { color: #78859a; }
+    .caret { position: relative; }
+    .caret::before { position: absolute; top: 3px; bottom: 1px; left: -1px; width: 2px; border-radius: 2px; background: #fbbf24; content: ""; }
+
+    .typing-label { display: flex; justify-content: space-between; margin: 18px 0 8px; color: var(--muted); font-size: 12px; }
+    .typing-input { width: 100%; padding: 14px 15px; border: 1px solid #34415a; border-radius: 10px; outline: none; background: #0c1422; color: #f1f5f9; font: 15px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .typing-input:focus { border-color: #42a995; box-shadow: 0 0 0 3px #1c796622; }
+    .typing-input:disabled { opacity: .7; }
+    .feedback { min-height: 23px; margin: 8px 1px 0; color: var(--muted); font-size: 13px; }
+    .feedback.success { color: var(--green); }
+    .feedback.error { color: #fca5a5; }
+
+    .explanation { margin-top: 20px; padding: 17px 18px; border: 1px solid #263c4b; border-radius: 11px; background: #101f2a; }
+    .explanation-title { margin: 0 0 7px; color: #b7d8e9; font-size: 13px; font-weight: 700; }
+    .explanation p { margin: 0; color: #b0bdca; font-size: 13px; line-height: 1.75; }
+    .explanation code { color: #c4f1de; font: 13px ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; }
+    .action-group { display: flex; gap: 9px; }
+    .action-button { padding: 9px 13px; border: 1px solid #35435a; border-radius: 9px; background: #172236; color: #d8e0ec; font-size: 13px; cursor: pointer; }
+    .action-button:hover:not(:disabled) { background: #202e45; }
+    .action-button:disabled { cursor: not-allowed; opacity: .45; }
+    .action-button.primary { border-color: #318b77; background: #146352; color: #eafff8; }
+    .action-button.primary:hover:not(:disabled) { background: #19745f; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 15px; }
+    .stat { padding: 13px 15px; border: 1px solid var(--border); border-radius: 11px; background: #101827; }
+    .stat-label { color: #8e9caf; font-size: 11px; }
+    .stat-value { margin-top: 5px; color: #e5edf7; font: 600 19px ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .safety-note { margin: 18px 0 0; color: #77869b; font-size: 12px; line-height: 1.6; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 700px) {
+      .shell { padding: 22px 14px 32px; }
+      .header-note { display: none; }
+      .layout { grid-template-columns: 1fr; gap: 14px; }
+      .sidebar { padding: 12px; }
+      .mode-toolbar { justify-content: space-between; margin: 0 0 12px; }
+      .lesson-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .side-progress { margin-top: 14px; }
+      .card { padding: 18px; }
+      h2 { font-size: 20px; }
+      .command-box { padding: 15px 13px; }
+      .target { font-size: 15px; }
+    }
+    @media (max-width: 420px) {
+      .lesson-list { grid-template-columns: 1fr; }
+      .stats { gap: 7px; }
+      .stat { padding: 11px 9px; }
+      .stat-value { font-size: 16px; }
+      .actions { align-items: stretch; flex-direction: column-reverse; }
+      .action-group { justify-content: space-between; }
+      .actions > .primary { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">&gt;_</div>
+        <div>
+          <h1>Linux 命令打字练习</h1>
+          <p class="subtitle">练熟常用命令，也练习盲打</p>
+        </div>
+      </div>
+      <div class="header-note">看命令 · 读注释 · 动手输入</div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" aria-label="练习课程">
+        <p class="side-label">课程目录</p>
+        <nav class="lesson-list" id="lesson-list" aria-label="选择课程"></nav>
+        <div class="side-progress">
+          <div class="progress-label"><span>课程进度</span><span id="progress-label">0 / 0</span></div>
+          <div class="progress-track" role="progressbar" aria-label="课程进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+      </aside>
+
+      <main>
+        <div class="mode-toolbar">
+          <label for="mode-select">练习模式</label>
+          <select class="mode-select" id="mode-select">
+            <option value="all">按课程顺序</option>
+            <option value="simple">简单命令</option>
+            <option value="general">一般命令</option>
+            <option value="complex">复杂命令</option>
+            <option value="random">随机命令（本课程不重复）</option>
+          </select>
+        </div>
+        <section class="card" aria-labelledby="lesson-title">
+          <div class="lesson-heading">
+            <div>
+              <p class="eyebrow" id="lesson-eyebrow"></p>
+              <h2 id="lesson-title"></h2>
+              <p class="lesson-description" id="lesson-description"></p>
+            </div>
+            <span class="level-badge" id="level-badge"></span>
+          </div>
+
+          <div class="command-meta">
+            <span>本节命令 <strong id="command-count"></strong></span>
+            <span id="command-topic"></span>
+          </div>
+          <div class="command-box" aria-label="要练习的命令">
+            <span class="prompt" aria-hidden="true">$</span>
+            <code class="target" id="target"></code>
+          </div>
+
+          <label class="typing-label" for="typing-input">
+            <span>在这里输入命令</span>
+            <span>正确后按 Enter 继续</span>
+          </label>
+          <input class="typing-input" id="typing-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="feedback">
+          <p class="feedback" id="feedback" aria-live="polite">开始输入吧，注意空格和大小写。</p>
+
+          <div class="explanation">
+            <p class="explanation-title">中文注释</p>
+            <p id="explanation"></p>
+          </div>
+
+          <div class="actions">
+            <div class="action-group">
+              <button class="action-button" id="hint-button" type="button">显示提示</button>
+              <button class="action-button" id="reset-button" type="button">重来</button>
+            </div>
+            <button class="action-button primary" id="next-button" type="button" disabled>下一条命令 →</button>
+          </div>
+          <p class="safety-note">安全提示：这里只练习输入，不会在你的电脑上执行命令。练习涉及改动文件的命令时，请先确认路径和内容。</p>
+        </section>
+
+        <section class="stats" aria-label="本次练习数据">
+          <div class="stat"><div class="stat-label">准确率</div><div class="stat-value" id="accuracy">—</div></div>
+          <div class="stat"><div class="stat-label">打字速度</div><div class="stat-value" id="speed">0 WPM</div></div>
+          <div class="stat"><div class="stat-label">已完成</div><div class="stat-value" id="completed">0 条</div></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const lessons = [
+      {
+        title: "终端入门", description: "认识终端、查看当前位置，并学习如何清理屏幕。", level: "入门", defaultDifficulty: "simple",
+        commands: [
+          { command: "pwd", topic: "查看位置", explanation: "<code>pwd</code> 是 print working directory 的缩写，用来显示当前所在目录的完整路径。" },
+          { command: "whoami", topic: "查看用户", explanation: "<code>whoami</code> 显示当前登录的用户名，帮助你确认正在使用哪个账户。" },
+          { command: "clear", topic: "清理屏幕", explanation: "<code>clear</code> 清除终端里显示的内容，让屏幕变整洁；它不会删除文件。" },
+          { command: "date", topic: "查看时间", explanation: "<code>date</code> 显示系统当前的日期和时间。" },
+          { command: "history", topic: "查看历史", explanation: "<code>history</code> 显示当前 shell 保存的命令历史，方便回顾之前输入过的内容。" },
+          { command: "man ls", topic: "查看帮助", difficulty: "general", explanation: "<code>man</code> 打开命令手册；<code>man ls</code> 查看 <code>ls</code> 的完整说明。按 <code>q</code> 退出。" },
+          { command: "echo hello", topic: "输出文字", explanation: "<code>echo</code> 在终端打印文字；这里会显示 <code>hello</code>。" }
+        ]
+      },
+      {
+        title: "查看文件", description: "练习列出目录内容、查看文件信息和阅读文本。", level: "基础", defaultDifficulty: "simple",
+        commands: [
+          { command: "ls", topic: "列出文件", explanation: "<code>ls</code> 列出当前目录里的文件和文件夹。" },
+          { command: "ls -lah", topic: "常用参数", difficulty: "general", explanation: "<code>-l</code> 详细列表；<code>-a</code> 包含隐藏文件；<code>-h</code> 用易读的 KB、MB 显示文件大小。" },
+          { command: "cat notes.txt", topic: "读取文件", explanation: "<code>cat</code> 把文件内容显示在终端；这里读取名为 <code>notes.txt</code> 的文件。" },
+          { command: "head -n 5 notes.txt", topic: "查看开头", difficulty: "general", explanation: "<code>head</code> 查看文件开头；<code>-n 5</code> 表示只显示前 5 行。" },
+          { command: "less notes.txt", topic: "分页阅读", explanation: "<code>less</code> 可以分页查看长文件。按 <code>q</code> 退出查看。" },
+          { command: "tail -n 10 app.log", topic: "查看末尾", difficulty: "general", explanation: "<code>tail</code> 查看文件末尾；<code>-n 10</code> 表示显示最后 10 行。" },
+          { command: "wc -l notes.txt", topic: "统计行数", difficulty: "general", explanation: "<code>wc</code> 统计文本数量；<code>-l</code> 表示只统计行数。" },
+          { command: "stat notes.txt", topic: "查看文件属性", difficulty: "general", explanation: "<code>stat</code> 显示文件大小、权限和最近修改时间等详细属性。" }
+        ]
+      },
+      {
+        title: "目录导航", description: "熟悉进入目录、返回上级和使用路径。", level: "基础", defaultDifficulty: "simple",
+        commands: [
+          { command: "cd Documents", topic: "进入目录", explanation: "<code>cd</code> 是 change directory，进入名为 <code>Documents</code> 的子目录。" },
+          { command: "cd ..", topic: "返回上级", explanation: "<code>..</code> 表示上一级目录，所以 <code>cd ..</code> 会返回上一层。" },
+          { command: "cd ~", topic: "回到家目录", explanation: "<code>~</code> 代表当前用户的家目录；<code>cd ~</code> 会回到那里。" },
+          { command: "mkdir -p projects/demo", topic: "创建目录", difficulty: "general", explanation: "<code>mkdir</code> 创建目录；<code>-p</code> 会一并创建缺少的父目录，已存在时也不会报错。" },
+          { command: "mkdir projects", topic: "新建文件夹", explanation: "<code>mkdir</code> 创建一个新目录；父目录必须已经存在。" },
+          { command: "tree -L 2", topic: "查看目录树", difficulty: "general", explanation: "<code>tree</code> 以树状结构显示目录；<code>-L 2</code> 将展示深度限制为两层（可能需要先安装 tree）。" }
+        ]
+      },
+      {
+        title: "搜索与筛选", description: "使用关键词搜索文件内容，并用管道连接命令。", level: "进阶", defaultDifficulty: "general",
+        commands: [
+          { command: "grep -n error app.log", topic: "搜索文本", explanation: "<code>grep</code> 搜索匹配内容；<code>-n</code> 同时显示行号；这里在 <code>app.log</code> 中找 <code>error</code>。" },
+          { command: "grep -i hello notes.txt", topic: "忽略大小写", explanation: "<code>-i</code> 让 <code>grep</code> 忽略大小写，因此 <code>Hello</code> 和 <code>hello</code> 都会匹配。" },
+          { command: "ls | grep .txt", topic: "使用管道", difficulty: "complex", explanation: "<code>|</code>（管道）把左边命令的输出交给右边命令；这里从文件列表中筛选包含 <code>.txt</code> 的行。" },
+          { command: "find . -name '*.txt'", topic: "查找文件", difficulty: "complex", explanation: "<code>find</code> 从 <code>.</code>（当前目录）开始查找；<code>-name</code> 按名称匹配。引号可避免星号被 shell 提前展开。" },
+          { command: "grep -R \"TODO\" src/", topic: "递归搜索", difficulty: "complex", explanation: "<code>-R</code> 让 <code>grep</code> 递归搜索 <code>src/</code> 目录中的文件；这里查找 TODO 标记。" },
+          { command: "find . -type f -size +10M", topic: "按大小查找", difficulty: "complex", explanation: "<code>-type f</code> 只找普通文件；<code>-size +10M</code> 匹配大于 10 MB 的文件。" },
+          { command: "sort names.txt | uniq -c", topic: "排序去重", difficulty: "complex", explanation: "<code>sort</code> 排序后交给 <code>uniq -c</code>；<code>-c</code> 会统计连续重复行的次数。" },
+          { command: "cut -d ':' -f 1 /etc/passwd", topic: "按分隔符取列", difficulty: "complex", explanation: "<code>cut</code> 按列提取文本；<code>-d ':'</code> 指定冒号为分隔符，<code>-f 1</code> 取第一列。" },
+          { command: "history | tail -n 5", topic: "组合命令", difficulty: "complex", explanation: "管道把命令历史交给 <code>tail</code>；<code>-n 5</code> 只显示最后 5 条。" }
+        ]
+      },
+      {
+        title: "文件操作", description: "练习复制、移动和检查文件；操作前要认真核对路径。", level: "进阶", defaultDifficulty: "general",
+        commands: [
+          { command: "cp notes.txt backup.txt", topic: "复制文件", explanation: "<code>cp</code> 复制文件；第一个参数是来源，第二个参数是新副本的路径。" },
+          { command: "mv draft.txt final.txt", topic: "移动或改名", explanation: "<code>mv</code> 移动文件，也常用于重命名；这里把 <code>draft.txt</code> 改名为 <code>final.txt</code>。" },
+          { command: "touch todo.txt", topic: "创建空文件", difficulty: "simple", explanation: "<code>touch</code> 可以创建一个空文件；如果文件已经存在，通常会更新它的修改时间。" },
+          { command: "file photo.jpg", topic: "识别文件类型", difficulty: "simple", explanation: "<code>file</code> 检查文件内容并报告它识别出的类型，不只依赖文件扩展名。" },
+          { command: "cp -r photos/ backup/", topic: "复制目录", difficulty: "complex", explanation: "<code>-r</code> 表示递归复制目录及其内容；执行前要确认来源和目标路径，避免复制到错误位置。" },
+          { command: "ln -s /opt/project project-link", topic: "创建软链接", difficulty: "complex", explanation: "<code>ln -s</code> 创建软链接；第一个路径是目标，第二个参数是链接名称。" },
+          { command: "basename /home/lee/report.txt", topic: "提取文件名", explanation: "<code>basename</code> 从完整路径中取出最后的文件名，这里得到 <code>report.txt</code>。" }
+        ]
+      },
+      {
+        title: "权限与用户", description: "查看用户和文件权限，理解 chmod 的常用写法。", level: "进阶", defaultDifficulty: "general",
+        commands: [
+          { command: "id", topic: "查看用户 ID", difficulty: "simple", explanation: "<code>id</code> 显示当前用户的 UID、主组和所属组。" },
+          { command: "groups", topic: "查看用户组", difficulty: "simple", explanation: "<code>groups</code> 列出当前用户所属的用户组。" },
+          { command: "ls -l notes.txt", topic: "查看权限", difficulty: "simple", explanation: "<code>ls -l</code> 会显示文件类型、所有者、所属组和读写执行权限。" },
+          { command: "chmod u+x script.sh", topic: "添加执行权限", explanation: "<code>chmod</code> 修改权限；<code>u+x</code> 表示给文件所有者（user）添加执行（x）权限。" },
+          { command: "chmod 644 notes.txt", topic: "数字权限", explanation: "<code>644</code> 表示所有者可读写（6），组和其他用户只读（4）。请先理解权限再应用到真实文件。" },
+          { command: "umask 022", topic: "默认权限掩码", difficulty: "complex", explanation: "<code>umask</code> 查看或设置新建文件的默认权限掩码；设置会影响当前 shell 后续创建的文件。" },
+          { command: "chown alice:staff report.txt", topic: "更改所有者", difficulty: "complex", explanation: "<code>chown</code> 更改文件所有者和所属组；更改他人文件通常需要管理员权限，请谨慎使用。" }
+        ]
+      },
+      {
+        title: "进程与资源", description: "查看运行中的程序、系统负载和磁盘空间。", level: "进阶", defaultDifficulty: "general",
+        commands: [
+          { command: "ps", topic: "查看进程", difficulty: "simple", explanation: "<code>ps</code> 显示当前终端关联的进程。" },
+          { command: "ps aux", topic: "查看全部进程", explanation: "<code>a</code> 显示其他用户的进程，<code>u</code> 使用易读格式，<code>x</code> 包含没有终端的进程。" },
+          { command: "top", topic: "实时查看资源", explanation: "<code>top</code> 实时显示进程和系统资源占用；按 <code>q</code> 退出。" },
+          { command: "free -h", topic: "查看内存", difficulty: "simple", explanation: "<code>free</code> 查看内存使用；<code>-h</code> 以 KB、MB、GB 等易读单位显示。" },
+          { command: "df -h", topic: "查看磁盘空间", difficulty: "simple", explanation: "<code>df</code> 查看文件系统剩余空间；<code>-h</code> 使用易读单位显示。" },
+          { command: "du -sh Documents", topic: "查看目录大小", explanation: "<code>du</code> 统计目录占用；<code>-s</code> 只给总计，<code>-h</code> 使用易读单位。" },
+          { command: "uptime", topic: "查看运行时间", difficulty: "simple", explanation: "<code>uptime</code> 显示系统运行了多久、当前登录用户数和平均负载。" },
+          { command: "ps aux | grep sshd", topic: "筛选进程", difficulty: "complex", explanation: "用管道把进程列表交给 <code>grep</code>，筛选名称中包含 <code>sshd</code> 的进程。" }
+        ]
+      },
+      {
+        title: "网络基础", description: "认识网络地址、连接状态和常见的连通性检查命令。", level: "进阶", defaultDifficulty: "general",
+        commands: [
+          { command: "hostname", topic: "查看主机名", difficulty: "simple", explanation: "<code>hostname</code> 显示这台 Linux 计算机的主机名。" },
+          { command: "ip addr", topic: "查看网络地址", explanation: "<code>ip addr</code> 列出网络接口和 IP 地址；现代 Linux 常用 <code>ip</code> 工具查看网络信息。" },
+          { command: "ping -c 4 example.com", topic: "检查连通性", explanation: "<code>ping</code> 测试网络连通性；<code>-c 4</code> 表示发送 4 次后停止。" },
+          { command: "curl -I https://example.com", topic: "查看网站响应头", difficulty: "complex", explanation: "<code>curl</code> 访问指定网址；<code>-I</code> 只请求并显示 HTTP 响应头。" },
+          { command: "ss -tuln", topic: "查看监听端口", difficulty: "complex", explanation: "<code>ss</code> 查看套接字；<code>-t</code> TCP、<code>-u</code> UDP、<code>-l</code> 监听中、<code>-n</code> 显示数字地址。" },
+          { command: "dig example.com", topic: "查询域名", difficulty: "complex", explanation: "<code>dig</code> 查询 DNS 记录，帮助查看域名如何解析为网络地址（部分系统需安装 dnsutils）。" },
+          { command: "ssh user@server", topic: "远程登录", difficulty: "complex", explanation: "<code>ssh</code> 通过加密连接登录远程主机；将示例用户名和主机名替换为你有权限访问的设备。" }
+        ]
+      },
+      {
+        title: "压缩与归档", description: "练习查看、创建和解压常见归档文件。", level: "基础", defaultDifficulty: "general",
+        commands: [
+          { command: "tar -tzf backup.tar.gz", topic: "查看归档内容", explanation: "<code>-t</code> 列出内容，<code>-z</code> 处理 gzip 压缩，<code>-f</code> 指定归档文件。" },
+          { command: "tar -czf backup.tar.gz Documents/", topic: "创建 tar.gz", difficulty: "complex", explanation: "<code>-c</code> 创建归档，<code>-z</code> 使用 gzip 压缩，<code>-f</code> 后跟归档名；最后是要打包的目录。" },
+          { command: "tar -xzf backup.tar.gz", topic: "解压 tar.gz", difficulty: "complex", explanation: "<code>-x</code> 解包，<code>-z</code> 处理 gzip 压缩，<code>-f</code> 指定归档文件。注意解压位置和文件名。" },
+          { command: "zip -r backup.zip Documents/", topic: "创建 zip 压缩包", explanation: "<code>zip</code> 创建 zip 压缩包；<code>-r</code> 表示递归包含目录中的文件。" },
+          { command: "unzip -l backup.zip", topic: "列出 zip 内容", difficulty: "simple", explanation: "<code>unzip -l</code> 只列出压缩包内的文件，不会解压它们。" },
+          { command: "gzip report.txt", topic: "压缩单个文件", explanation: "<code>gzip</code> 使用 gzip 格式压缩文件，通常会生成 <code>report.txt.gz</code>。" }
+        ]
+      },
+      {
+        title: "重定向与管道", description: "学习命令输出的重定向、追加和组合方式。", level: "进阶", defaultDifficulty: "general",
+        commands: [
+          { command: "echo \"hello\"", topic: "输出带引号的文字", difficulty: "simple", explanation: "双引号把一段文字作为整体传给 <code>echo</code>，输出 hello。" },
+          { command: "echo \"hello\" > hello.txt", topic: "重定向输出", explanation: "<code>&gt;</code> 把输出写入文件；若文件已存在会覆盖内容。练习时不要直接在重要文件上尝试。" },
+          { command: "echo \"again\" >> hello.txt", topic: "追加输出", explanation: "<code>&gt;&gt;</code> 把输出追加到文件末尾，不会覆盖原有内容。" },
+          { command: "ls | less", topic: "分页查看输出", explanation: "<code>|</code> 把 <code>ls</code> 的输出交给 <code>less</code> 分页查看；按 <code>q</code> 退出。" },
+          { command: "sort names.txt | uniq", topic: "排序后去重", difficulty: "complex", explanation: "<code>sort</code> 先排序文本，再由 <code>uniq</code> 合并相邻的重复行。" },
+          { command: "grep error app.log > errors.txt", topic: "保存筛选结果", difficulty: "complex", explanation: "先用 <code>grep</code> 筛选包含 error 的行，再用 <code>&gt;</code> 将结果写入文件（已存在时会覆盖）。" }
+        ]
+      }
+    ];
+
+    const storageKey = "linux-typing-practice-v1";
+    const session = { lesson: 0, index: 0, mode: "all", randomCommands: [], completedIds: new Set(), hintedLength: 0, startedAt: null, hintShown: false, finished: false };
+    const elements = {
+      lessonList: document.getElementById("lesson-list"),
+      mode: document.getElementById("mode-select"),
+      lessonEyebrow: document.getElementById("lesson-eyebrow"),
+      lessonTitle: document.getElementById("lesson-title"),
+      lessonDescription: document.getElementById("lesson-description"),
+      levelBadge: document.getElementById("level-badge"),
+      commandCount: document.getElementById("command-count"),
+      commandTopic: document.getElementById("command-topic"),
+      target: document.getElementById("target"),
+      input: document.getElementById("typing-input"),
+      feedback: document.getElementById("feedback"),
+      explanation: document.getElementById("explanation"),
+      hint: document.getElementById("hint-button"),
+      reset: document.getElementById("reset-button"),
+      next: document.getElementById("next-button"),
+      accuracy: document.getElementById("accuracy"),
+      speed: document.getElementById("speed"),
+      completed: document.getElementById("completed"),
+      progressLabel: document.getElementById("progress-label"),
+      progressFill: document.getElementById("progress-fill"),
+      progressBar: document.querySelector('[role="progressbar"]')
+    };
+
+    function commandsForLesson(lessonIndex, mode) {
+      const lesson = lessons[lessonIndex];
+      const selectedMode = mode || session.mode;
+      if (selectedMode === "all" || selectedMode === "random") return lesson.commands;
+      return lesson.commands.filter(command => (command.difficulty || lesson.defaultDifficulty) === selectedMode);
+    }
+
+    function shuffleCommands(commands) {
+      const shuffled = [...commands];
+      for (let index = shuffled.length - 1; index > 0; index -= 1) {
+        const otherIndex = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[otherIndex]] = [shuffled[otherIndex], shuffled[index]];
+      }
+      return shuffled;
+    }
+
+    function currentCommands() {
+      return session.mode === "random" ? session.randomCommands : commandsForLesson(session.lesson);
+    }
+
+    function currentCommand() {
+      return currentCommands()[session.index];
+    }
+
+    function commandId(lessonIndex, command) {
+      return `${lessonIndex}:${command.command}`;
+    }
+
+    function loadProgress() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+        return saved && typeof saved === "object" ? saved : {};
+      } catch (error) {
+        console.warn("无法读取本地练习进度。", error);
+        return {};
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({ completedIds: [...session.completedIds] }));
+      } catch (error) {
+        console.warn("无法保存本地练习进度。", error);
+      }
+    }
+
+    function renderLessons() {
+      elements.lessonList.replaceChildren();
+      lessons.forEach((lesson, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "lesson-button";
+        button.setAttribute("aria-current", String(index === session.lesson));
+        const commandCount = commandsForLesson(index).length;
+        button.disabled = commandCount === 0;
+        button.innerHTML = `<span>${lesson.title}</span><span class="lesson-count">${commandCount} 条</span>`;
+        button.addEventListener("click", () => {
+          session.lesson = index;
+          session.index = 0;
+          session.randomCommands = session.mode === "random" ? shuffleCommands(lesson.commands) : [];
+          resetCommand();
+          render();
+        });
+        elements.lessonList.append(button);
+      });
+    }
+
+    function renderTarget() {
+      const expected = currentCommand().command;
+      const typed = elements.input.value;
+      elements.target.replaceChildren();
+      for (let index = 0; index < expected.length; index += 1) {
+        const span = document.createElement("span");
+        span.textContent = expected[index];
+        if (index < typed.length) {
+          span.className = typed[index] === expected[index] ? "char-correct" : "char-wrong";
+        } else {
+          span.className = "char-pending";
+          if (index === typed.length) span.classList.add("caret");
+        }
+        elements.target.append(span);
+      }
+    }
+
+    function render() {
+      const lesson = lessons[session.lesson];
+      const command = currentCommand();
+      const commands = currentCommands();
+      const difficulty = command.difficulty || lesson.defaultDifficulty;
+      const difficultyNames = { simple: "简单", general: "一般", complex: "复杂" };
+      elements.lessonEyebrow.textContent = `课程 ${String(session.lesson + 1).padStart(2, "0")} / ${String(lessons.length).padStart(2, "0")}`;
+      elements.lessonTitle.textContent = lesson.title;
+      elements.lessonDescription.textContent = lesson.description;
+      elements.levelBadge.textContent = session.mode === "random" ? "随机" : difficultyNames[difficulty];
+      elements.commandCount.textContent = `${session.index + 1} / ${commands.length}`;
+      elements.commandTopic.textContent = `${command.topic} · ${difficultyNames[difficulty]}`;
+      elements.explanation.innerHTML = command.explanation;
+      elements.hint.disabled = session.hintShown;
+      elements.next.disabled = !session.finished;
+      elements.lessonList.querySelectorAll(".lesson-button").forEach((button, index) => {
+        button.setAttribute("aria-current", String(index === session.lesson));
+      });
+      renderTarget();
+      renderStats();
+      elements.input.focus();
+    }
+
+    function renderStats() {
+      const expected = currentCommand().command;
+      const typed = elements.input.value;
+      const manualInput = typed.slice(session.hintedLength);
+      const correct = [...manualInput].reduce((count, char, index) => count + (char === expected[session.hintedLength + index] ? 1 : 0), 0);
+      elements.accuracy.textContent = manualInput.length ? `${Math.round(correct / manualInput.length * 100)}%` : "—";
+      const elapsedMinutes = session.startedAt ? Math.max((Date.now() - session.startedAt) / 60000, 1 / 60) : 0;
+      const wpm = elapsedMinutes ? Math.round((correct / 5) / elapsedMinutes) : 0;
+      elements.speed.textContent = `${wpm} WPM`;
+      elements.completed.textContent = `${session.completedIds.size} 条`;
+      const total = lessons.reduce((sum, lesson) => sum + lesson.commands.length, 0);
+      const percent = Math.min(100, Math.round(session.completedIds.size / total * 100));
+      elements.progressLabel.textContent = `${session.completedIds.size} / ${total}`;
+      elements.progressFill.style.width = `${percent}%`;
+      elements.progressBar.setAttribute("aria-valuenow", String(percent));
+    }
+
+    function resetCommand() {
+      elements.input.value = "";
+      elements.input.disabled = false;
+      elements.feedback.className = "feedback";
+      elements.feedback.textContent = "开始输入吧，注意空格和大小写。";
+      elements.next.textContent = "下一条命令 →";
+      session.startedAt = null;
+      session.hintedLength = 0;
+      session.hintShown = false;
+      session.finished = false;
+    }
+
+    function showHint() {
+      if (session.hintShown) return;
+      session.hintShown = true;
+      const expected = currentCommand().command;
+      session.hintedLength = Math.max(1, Math.ceil(expected.length / 2));
+      elements.input.value = expected.slice(0, session.hintedLength);
+      session.startedAt = Date.now();
+      elements.feedback.textContent = "已填入前半部分，接着完成命令。";
+      elements.input.focus();
+      renderTarget();
+      renderStats();
+      elements.hint.disabled = true;
+    }
+
+    function submitCommand() {
+      if (session.finished) return;
+      const expected = currentCommand().command;
+      if (elements.input.value !== expected) {
+        elements.feedback.className = "feedback error";
+        elements.feedback.textContent = "还不完全正确：请检查拼写、空格和大小写。";
+        return;
+      }
+      session.finished = true;
+      session.completedIds.add(commandId(session.lesson, currentCommand()));
+      saveProgress();
+      elements.input.disabled = true;
+      elements.feedback.className = "feedback success";
+      elements.feedback.textContent = "正确！命令记住了吗？读一读中文注释再继续。";
+      elements.next.disabled = false;
+      renderStats();
+    }
+
+    elements.input.addEventListener("input", () => {
+      if (session.finished) return;
+      if (!session.startedAt) session.startedAt = Date.now();
+      renderTarget();
+      renderStats();
+      const expected = currentCommand().command;
+      const typed = elements.input.value;
+      if (typed === expected) submitCommand();
+    });
+
+    elements.input.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        submitCommand();
+      }
+    });
+
+    function goToNextCommand() {
+      if (!session.finished) return;
+      const commands = currentCommands();
+      let completedAll = false;
+      let randomCycle = false;
+      if (session.index + 1 < commands.length) {
+        session.index += 1;
+      } else if (session.mode === "random") {
+        session.randomCommands = shuffleCommands(lessons[session.lesson].commands);
+        if (session.randomCommands.length > 1 && session.randomCommands[0] === commands[commands.length - 1]) {
+          [session.randomCommands[0], session.randomCommands[1]] = [session.randomCommands[1], session.randomCommands[0]];
+        }
+        session.index = 0;
+        randomCycle = true;
+      } else if (session.mode === "all" && session.lesson + 1 < lessons.length) {
+        session.lesson += 1;
+        session.index = 0;
+      } else if (session.mode === "all") {
+        session.lesson = 0;
+        session.index = 0;
+        completedAll = true;
+      } else {
+        const availableLessons = lessons
+          .map((lesson, index) => ({ index, count: commandsForLesson(index).length }))
+          .filter(item => item.count > 0);
+        const currentPosition = availableLessons.findIndex(item => item.index === session.lesson);
+        if (currentPosition + 1 < availableLessons.length) {
+          session.lesson = availableLessons[currentPosition + 1].index;
+        } else {
+          session.lesson = availableLessons[0].index;
+          completedAll = true;
+        }
+        session.index = 0;
+      }
+      resetCommand();
+      render();
+      if (completedAll) {
+        elements.feedback.className = "feedback success";
+        elements.feedback.textContent = "太棒了！本模式的课程已完成，可以继续循环练习。";
+      } else if (randomCycle) {
+        elements.feedback.textContent = "这一轮随机题已完成，开始新一轮随机练习。";
+      }
+    }
+
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Enter" || !session.finished) return;
+      if (event.target instanceof HTMLElement && event.target.closest("button")) return;
+      event.preventDefault();
+      goToNextCommand();
+    });
+
+    elements.hint.addEventListener("click", showHint);
+    elements.mode.addEventListener("change", () => {
+      session.mode = elements.mode.value;
+      session.lesson = lessons.findIndex((lesson, index) => commandsForLesson(index).length > 0);
+      session.index = 0;
+      session.randomCommands = session.mode === "random" ? shuffleCommands(lessons[session.lesson].commands) : [];
+      resetCommand();
+      renderLessons();
+      render();
+    });
+    elements.reset.addEventListener("click", () => {
+      resetCommand();
+      render();
+    });
+    elements.next.addEventListener("click", goToNextCommand);
+
+    const validCommandIds = new Set(lessons.flatMap((lesson, index) => lesson.commands.map(command => commandId(index, command))));
+    const savedIds = loadProgress().completedIds;
+    if (Array.isArray(savedIds)) {
+      savedIds.forEach(id => {
+        if (typeof id === "string" && validCommandIds.has(id)) session.completedIds.add(id);
+      });
+    }
+    renderLessons();
+    render();
+  </script>
+</body>
+</html>
